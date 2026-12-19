@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="TDA"
+run/main_scene="uid://ytjaq1do6vyc"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
