@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ytjaq1do6vyc"]
 
 [ext_resource type="PackedScene" uid="uid://cmpo6jeled22d" path="res://Scenes/player.tscn" id="1_r150o"]
+[ext_resource type="PackedScene" uid="uid://cfgmqdob4ob52" path="res://Scenes/Hazzard.tscn" id="2_idj7w"]
 
 [node name="Main" type="Node2D" unique_id=1441848251]
 
@@ -10,3 +11,6 @@ position = Vector2(409, 236)
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1817664439]
 position = Vector2(409, 236)
 zoom = Vector2(4, 4)
+
+[node name="Hazzard2DArea" parent="." unique_id=113644268 instance=ExtResource("2_idj7w")]
+position = Vector2(363, 225)

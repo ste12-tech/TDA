@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://cfgmqdob4ob52"]
+
+[sub_resource type="GDScript" id="GDScript_1qqob"]
+script/source = "extends Area2D
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+
+func _on_body_entered(body: Node2D) -> void:
+	if body is PlayerController and body.invunrable:
+		return
+	print(\"HIT\")
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1ig2n"]
+
+[node name="Hazzard2DArea" type="Area2D" unique_id=113644268]
+collision_layer = 2
+collision_mask = 2
+script = SubResource("GDScript_1qqob")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1526030842]
+shape = SubResource("RectangleShape2D_1ig2n")
+
+[node name="Panel" type="Panel" parent="." unique_id=389467868]
+offset_left = -10.0
+offset_top = -10.0
+offset_right = 10.0
+offset_bottom = 10.0
