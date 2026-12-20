@@ -17,6 +17,7 @@ script = ExtResource("1_cvnsp")
 texture = ExtResource("1_v0iea")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=767671579]
+position = Vector2(0, 2)
 shape = SubResource("CapsuleShape2D_1ig2n")
 debug_color = Color(0.8476735, 0.37626213, 0, 0.41960785)
 
