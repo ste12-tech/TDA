@@ -6,7 +6,7 @@
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1ig2n"]
 radius = 4.0
-height = 10.0
+height = 12.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1669097848]
 collision_layer = 2
