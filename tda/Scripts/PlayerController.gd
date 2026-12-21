@@ -1,6 +1,7 @@
 class_name PlayerController
 extends CharacterBody2D
 ###########################
+@onready var player_sprite: Sprite2D = $PlayerSprite
 @onready var player: PlayerController = $"."
 @export var move_speed: float = 180.0
 @onready var weapon_pivot: Node2D = $WeaponPivot
@@ -25,10 +26,11 @@ var _bob_time := 0.0
 
 func _ready() -> void:
 	_last_good_pos = global_position
+	_base_sprite_scale = player.scale
 
 func _physics_process(delta: float) -> void:
 	_update_aim()
-	
+	_update_body_juice(delta, _get_move_input().length() > 0.1)
 	###############################
 	_update_dash(delta)
 	if _is_dashing:
@@ -43,6 +45,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		global_position = _last_good_pos
 		velocity = Vector2.ZERO
+	#########################
+	
+	
 ###################################################
 func _get_move_input() -> Vector2:
 	var v:= Vector2(
@@ -91,3 +96,11 @@ func get_dash_ratio() -> float:
 	if dash_cooldown <= 0:
 		return 1.0
 	return clamp(1.0 - dash_cooldown / dash_cooldown, 0.0, 1.0)
+#########################################]###
+func _update_body_juice(delta: float, moving: bool) -> void:
+	if _is_dashing:
+		return
+	var freq := 13.0 if moving else 3.0 
+	var amp := 1.6 if moving else 0.8
+	_bob_time += delta * freq
+	player_sprite.position.y = sin(_bob_time) * amp
