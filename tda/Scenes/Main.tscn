@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bf7fscqfq3xqi" path="res://Scripts/PlayerCamera.gd" id="2_kln2b"]
 [ext_resource type="Texture2D" uid="uid://dbh6a8em0ymnm" path="res://Assets/UI/Tiles/Large tiles/Thick outline/tile_0001.png" id="4_pbw6q"]
 [ext_resource type="Texture2D" uid="uid://cfhb8sklsb8ed" path="res://Assets/UI/Tiles/Large tiles/Thick outline/tile_0000.png" id="5_v1gob"]
+[ext_resource type="PackedScene" uid="uid://b6no3gv5t37ws" path="res://Scenes/dummy.tscn" id="6_v1gob"]
 
 [node name="Main" type="Node2D" unique_id=1441848251]
 
@@ -27,3 +28,6 @@ texture = ExtResource("4_pbw6q")
 [node name="Tile0000" type="Sprite2D" parent="." unique_id=2115497213]
 position = Vector2(443, 241)
 texture = ExtResource("5_v1gob")
+
+[node name="Dummy" parent="." unique_id=1104317085 instance=ExtResource("6_v1gob")]
+position = Vector2(355, 206)

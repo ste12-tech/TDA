@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://b6no3gv5t37ws"]
+
+[ext_resource type="Script" uid="uid://cb153umxqvdph" path="res://Scripts/dummy.gd" id="1_s0uyp"]
+[ext_resource type="Texture2D" uid="uid://bjh8j67wqesme" path="res://Assets/overoworld/Tiles/tile_0106.png" id="2_3clv1"]
+[ext_resource type="Script" uid="uid://87qhgf1o2yhn" path="res://Scripts/HealthComponent.gd" id="3_2tnuu"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1ig2n"]
+radius = 6.0
+height = 18.0
+
+[node name="Dummy" type="CharacterBody2D" unique_id=1104317085]
+script = ExtResource("1_s0uyp")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1073718936]
+rotation = -1.5707964
+texture = ExtResource("2_3clv1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1185392671]
+scale = Vector2(1.0080273, 1)
+shape = SubResource("CapsuleShape2D_1ig2n")
+debug_color = Color(0.38083687, 0.4806041, 0.9848309, 0.41960785)
+
+[node name="Health" type="Node" parent="." unique_id=1539191105]
+script = ExtResource("3_2tnuu")
+metadata/_custom_type_script = "uid://87qhgf1o2yhn"
