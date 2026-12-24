@@ -7,9 +7,10 @@ extends CharacterBody2D
 @onready var player_sprite: Sprite2D = $PlayerSprite
 @onready var player: PlayerController = $"."
 @export var move_speed: float = 180.0
-@onready var weapon_pivot: Node2D = $WeaponPivot
-@onready var sprite_2d: Sprite2D = $WeaponPivot/Sprite2D
+#@onready var weapon_pivot: Node2D = $WeaponPivot
+@onready var sprite_2d: Sprite2D = $WeaponPivot/WeaponSprite
 @onready var hitbox: HitboxComponent = $WeaponPivot/HitboxComponent
+@onready var weapon: WeaponController = $WeaponPivot
 ##############################################
 var _last_good_pos := Vector2.ZERO
 
@@ -39,10 +40,9 @@ func _ready() -> void:
 	print(hurtbox.invunlnerable)
 	_last_good_pos = global_position
 	_base_sprite_scale = player.scale
-	health.died.connect(_on_health_died)
+
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed("quick_attack"):
-		hitbox.reset_hits()
+	_handle_attack_input()
 	
 	_update_aim()
 	_update_body_juice(delta, _get_move_input().length() > 0.1)
@@ -51,7 +51,8 @@ func _physics_process(delta: float) -> void:
 	if _is_dashing:
 		velocity = _dash_dir * dash_speed
 	else:
-		velocity = _get_move_input() * move_speed + _knockback 
+		#velocity = _get_move_input() * move_speed + _knockback 
+		velocity = _get_move_input() * move_speed * weapon.get_move_factor() + _knockback
 		_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
 
 	move_and_slide()
@@ -72,7 +73,7 @@ func _get_move_input() -> Vector2:
 	return v.normalized() if v.length() > 1.0 else v
 func _update_aim() -> void:
 	var to_mouse := get_global_mouse_position() - global_position
-	weapon_pivot.rotation = to_mouse.angle()
+	weapon.rotation = to_mouse.angle()
 	if absf(to_mouse.x) > 4.0:
 		sprite_2d.flip_h = to_mouse.x < 0.0
 func _finite(v: Vector2) -> bool:
@@ -124,5 +125,9 @@ func apply_knockback(dir: Vector2, force: float) -> void:
 	print("KNOCKBACK RECIEVED")
 	_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
 
-func _on_health_died() -> void:
-	queue_free()
+
+func _handle_attack_input() -> void:
+	if Input.is_action_just_pressed("quick_attack"):
+		weapon.try_quick_attack()
+	elif Input.is_action_just_pressed("heavy_attack"):
+		weapon.try_heavy_attack()
