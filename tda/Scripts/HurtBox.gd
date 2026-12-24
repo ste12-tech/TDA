@@ -1,3 +1,4 @@
+#checked is identical do not check again
 class_name HurtboxComponent
 extends Area2D
 
@@ -15,20 +16,20 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	
 func _on_area_entered(area: Area2D) -> void :
+	print("entered: ", area.name)
 	if invunlnerable:
 		return
-		
-	if not area.is_in_group("hitbox"):	
+	if not area.is_in_group("hitbox"):
 		return
-		
+	var incoming: float = area.damage * damage_multiplier
+	
 	if area.has_method("try_register_hit"):
 		if not area.try_register_hit(self):
 			return
 		
-	var incoming: float = area.damage * damage_multiplier
 	if health:
-		print("attack")
-		health.damage(10.0)
+		health.damage(incoming)
+		
 	hurt.emit(incoming, area.source_node)
 
 

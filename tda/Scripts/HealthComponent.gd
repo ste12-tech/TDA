@@ -1,3 +1,4 @@
+#checked is identical do not check again
 class_name HealthComponent
 extends Node
 

@@ -1,3 +1,4 @@
+#good perfect
 class_name PlayerController
 extends CharacterBody2D
 ###########################
@@ -34,6 +35,7 @@ var _knockback := Vector2.ZERO
 
 func _ready() -> void:
 	hurtbox.invunlnerable = false
+	print(hurtbox.invunlnerable)
 	_last_good_pos = global_position
 	_base_sprite_scale = player.scale
 

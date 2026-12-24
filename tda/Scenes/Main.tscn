@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://cmpo6jeled22d" path="res://Scenes/player.tscn" id="1_r150o"]
 [ext_resource type="PackedScene" uid="uid://cfgmqdob4ob52" path="res://Scenes/Hazzard.tscn" id="2_idj7w"]
-[ext_resource type="Script" uid="uid://87qhgf1o2yhn" path="res://Scripts/HealthComponent.gd" id="2_jw32o"]
 [ext_resource type="Script" uid="uid://bf7fscqfq3xqi" path="res://Scripts/PlayerCamera.gd" id="2_kln2b"]
 [ext_resource type="Texture2D" uid="uid://dbh6a8em0ymnm" path="res://Assets/UI/Tiles/Large tiles/Thick outline/tile_0001.png" id="4_pbw6q"]
 [ext_resource type="Texture2D" uid="uid://cfhb8sklsb8ed" path="res://Assets/UI/Tiles/Large tiles/Thick outline/tile_0000.png" id="5_v1gob"]
@@ -12,10 +11,6 @@
 
 [node name="Player" parent="." unique_id=1669097848 instance=ExtResource("1_r150o")]
 position = Vector2(409, 236)
-
-[node name="HealthComponent" type="Node" parent="Player" unique_id=2016673964]
-script = ExtResource("2_jw32o")
-metadata/_custom_type_script = "uid://87qhgf1o2yhn"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1817664439]
 position = Vector2(409, 236)
