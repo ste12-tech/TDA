@@ -1,6 +1,8 @@
 class_name PlayerController
 extends CharacterBody2D
 ###########################
+
+@onready var hurtbox: HurtboxComponent = $Hurtbox
 @onready var player_sprite: Sprite2D = $PlayerSprite
 @onready var player: PlayerController = $"."
 @export var move_speed: float = 180.0
@@ -74,12 +76,14 @@ func _start_dash() -> void:
 	_is_dashing = true
 	_dash_timer = dash_duration
 	_dash_cd_timer = dash_cooldown
+	hurtbox.invulnerable = true
 	invunrable = true
 	player.modulate = Color(0.7, 0.9, 1.0, 1.0)
 	sprite_2d.modulate = Color(0.7, 0.9, 1.0, 1.0)
 func _end_dash() -> void:
 	_is_dashing = false
 	invunrable = false
+	hurtbox.invundrable = false
 	player.modulate = Color.WHITE
 	sprite_2d.modulate = Color.WHITE
 func _update_dash(delta: float) -> void:

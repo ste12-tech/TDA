@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://cmpo6jeled22d"]
+
+[ext_resource type="Script" uid="uid://lbxqe4xqlvml" path="res://Scripts/PlayerController.gd" id="1_cvnsp"]
+[ext_resource type="Texture2D" uid="uid://cghfo48xt24ri" path="res://Assets/Tiles/tile_0096.png" id="1_v0iea"]
+[ext_resource type="Texture2D" uid="uid://c5crvkkvdrcxh" path="res://Assets/Tiles/tile_0105.png" id="3_6t5aa"]
+[ext_resource type="Script" uid="uid://cimbwylpb4o3u" path="res://Scripts/HitboxComponent.gd" id="4_fkybt"]
+[ext_resource type="Script" uid="uid://mc37tbiljpe6" path="res://Scripts/HurtBox.gd" id="4_vgqql"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1ig2n"]
+radius = 4.0
+height = 12.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1qqob"]
+size = Vector2(11, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6ecxc"]
+size = Vector2(14, 15)
+
+[node name="Player" type="CharacterBody2D" unique_id=1669097848]
+z_index = 5
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_cvnsp")
+move_speed = null
+dash_speed = null
+dash_duration = null
+dash_cooldown = null
+
+[node name="PlayerSprite" type="Sprite2D" parent="." unique_id=86486091]
+texture = ExtResource("1_v0iea")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=767671579]
+position = Vector2(0, 2)
+shape = SubResource("CapsuleShape2D_1ig2n")
+debug_color = Color(0.8476735, 0.37626213, 0, 0.41960785)
+
+[node name="WeaponPivot" type="Node2D" parent="." unique_id=1643085567]
+
+[node name="Sprite2D" type="Sprite2D" parent="WeaponPivot" unique_id=644125018]
+position = Vector2(14, 1)
+rotation = 1.5707964
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_6t5aa")
+
+[node name="HitboxComponent" type="Area2D" parent="WeaponPivot" unique_id=603413904]
+script = ExtResource("4_fkybt")
+metadata/_custom_type_script = "uid://cimbwylpb4o3u"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WeaponPivot/HitboxComponent" unique_id=181287073]
+position = Vector2(13.5, 1)
+shape = SubResource("RectangleShape2D_1qqob")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=373879162]
+script = ExtResource("4_vgqql")
+metadata/_custom_type_script = "uid://mc37tbiljpe6"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1807729038]
+position = Vector2(0, 0.5)
+shape = SubResource("RectangleShape2D_6ecxc")
+debug_color = Color(0.99953, 0, 0.12446933, 0.41960785)
