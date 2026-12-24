@@ -40,10 +40,11 @@ func _on_area_entered(area: Area2D) -> void :
 	
 	
 	if _body.has_method("apply_knockback"):
+		print("KNOCKBACK FUNCTION FOUND!")
 		var from: Vector2 = area.global_position
 		var dir: Vector2 = _body.global_position - from
 		if dir.length() < 0.01:
 			dir = Vector2.RIGHT.rotated(randf() * TAU)
-			_body.apply_knockback(dir.normalized(), area.knockback_force)
-		
+			print("Force: ", area.knockback_force)
+		_body.apply_knockback(dir.normalized(), area.knockback_force)
 		

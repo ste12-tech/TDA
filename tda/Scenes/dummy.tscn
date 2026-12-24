@@ -46,6 +46,8 @@ debug_color = Color(0.967213, 0, 0.47868943, 0.41960785)
 collision_layer = 64
 collision_mask = 8
 script = ExtResource("5_5uy75")
+hit_once_per_attack = false
+knockback_force = 2000.0
 metadata/_custom_type_script = "uid://cimbwylpb4o3u"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent" unique_id=1364181946]

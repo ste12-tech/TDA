@@ -1,7 +1,7 @@
 class_name HitboxComponent
 extends Area2D
 
-@export var hit_once_per_attack: bool = false 
+@export var hit_once_per_attack: bool = true #false 
 #var _hit_this_attack: Array = []
 signal hit_landed(hurtbox: Node)
 @export var damage: float = 10.0

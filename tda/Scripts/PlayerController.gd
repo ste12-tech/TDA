@@ -2,7 +2,7 @@
 class_name PlayerController
 extends CharacterBody2D
 ###########################
-
+@onready var health: HealthComponent = $Health
 @onready var hurtbox: HurtboxComponent = $Hurtbox
 @onready var player_sprite: Sprite2D = $PlayerSprite
 @onready var player: PlayerController = $"."
@@ -27,8 +27,8 @@ var _dash_cd_timer := 0.0
 ###############################################
 var _base_sprite_scale = Vector2.ONE
 var _bob_time := 0.0
-const KNOCKBACK_DECAY := 1700.0
-const KNOCKBACK_TAKEN := 0.6
+const KNOCKBACK_DECAY := 5000
+const KNOCKBACK_TAKEN := 0.3
 
 var _knockback := Vector2.ZERO
 
@@ -39,8 +39,10 @@ func _ready() -> void:
 	print(hurtbox.invunlnerable)
 	_last_good_pos = global_position
 	_base_sprite_scale = player.scale
-
+	health.died.connect(_on_health_died)
 func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed("quick_attack"):
+		hitbox.reset_hits()
 	
 	_update_aim()
 	_update_body_juice(delta, _get_move_input().length() > 0.1)
@@ -87,14 +89,12 @@ func _start_dash() -> void:
 	_is_dashing = true
 	_dash_timer = dash_duration
 	_dash_cd_timer = dash_cooldown
-	hurtbox.invulnerable = true
-	invunrable = true
+	hurtbox.invunlnerable = true
 	player.modulate = Color(0.7, 0.9, 1.0, 1.0)
 	sprite_2d.modulate = Color(0.7, 0.9, 1.0, 1.0)
 func _end_dash() -> void:
 	_is_dashing = false
-	invunrable = false
-	hurtbox.invundrable = false
+	hurtbox.invunlnerable = false
 	player.modulate = Color.WHITE
 	sprite_2d.modulate = Color.WHITE
 func _update_dash(delta: float) -> void:
@@ -121,4 +121,8 @@ func _update_body_juice(delta: float, moving: bool) -> void:
 	player_sprite.position.y = sin(_bob_time) * amp
 #
 func apply_knockback(dir: Vector2, force: float) -> void:
+	print("KNOCKBACK RECIEVED")
 	_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
+
+func _on_health_died() -> void:
+	queue_free()
