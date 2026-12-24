@@ -14,29 +14,35 @@ func _ready() -> void:
 	health = _body.get_node_or_null("Health")
 	area_entered.connect(_on_area_entered)
 	
-func _on_area_entered(area: Area2D) -> void:
+func _on_area_entered(area: Area2D) -> void :
 	if invunlnerable:
 		return
-	if not area.is_in_group("hitbox"):
+		
+	if not area.is_in_group("hitbox"):	
 		return
 		
 	if area.has_method("try_register_hit"):
 		if not area.try_register_hit(self):
 			return
-
+		
 	var incoming: float = area.damage * damage_multiplier
 	if health:
-		health.damage(incoming)
-		
+		print("attack")
+		health.damage(10.0)
 	hurt.emit(incoming, area.source_node)
-	
-	#if _body.has_method("apply_knockback"):
-		#var from: Vector2 = area.global_position
-		#var dir: Vector2 = _body.global_position - from
-		#if dir.length() < 0.01:
-			#dir = Vector2.RIGHT.rotated(randf() * TAU)
-		#_body.apply_knockback(dir.normalized(), area.knockback_force)
-		#
+
+
+	#var incoming: float = area.damage * damage_multiplier
+	#if health:
+		#health.damage(incoming)
 		
+	
+	
+	if _body.has_method("apply_knockback"):
+		var from: Vector2 = area.global_position
+		var dir: Vector2 = _body.global_position - from
+		if dir.length() < 0.01:
+			dir = Vector2.RIGHT.rotated(randf() * TAU)
+			_body.apply_knockback(dir.normalized(), area.knockback_force)
 		
 		

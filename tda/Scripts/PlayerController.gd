@@ -33,6 +33,7 @@ var _knockback := Vector2.ZERO
 
 
 func _ready() -> void:
+	hurtbox.invunlnerable = false
 	_last_good_pos = global_position
 	_base_sprite_scale = player.scale
 
@@ -44,8 +45,8 @@ func _physics_process(delta: float) -> void:
 	if _is_dashing:
 		velocity = _dash_dir * dash_speed
 	else:
-		velocity = _get_move_input() * move_speed
-		#_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
+		velocity = _get_move_input() * move_speed + _knockback 
+		_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
 
 	move_and_slide()
 	if _finite(global_position):
@@ -115,5 +116,5 @@ func _update_body_juice(delta: float, moving: bool) -> void:
 	_bob_time += delta * freq
 	player_sprite.position.y = sin(_bob_time) * amp
 #
-#func apply_knockback(dir: Vector2, force: float) -> void:
-	#_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
+func apply_knockback(dir: Vector2, force: float) -> void:
+	_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
