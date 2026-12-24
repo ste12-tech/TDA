@@ -9,6 +9,7 @@ extends CharacterBody2D
 @export var move_speed: float = 180.0
 @onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var sprite_2d: Sprite2D = $WeaponPivot/Sprite2D
+@onready var hitbox: HitboxComponent = $WeaponPivot/HitboxComponent
 ##############################################
 var _last_good_pos := Vector2.ZERO
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_base_sprite_scale = player.scale
 
 func _physics_process(delta: float) -> void:
+	
 	_update_aim()
 	_update_body_juice(delta, _get_move_input().length() > 0.1)
 	###############################
