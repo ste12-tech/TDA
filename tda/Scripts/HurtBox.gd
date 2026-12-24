@@ -20,8 +20,23 @@ func _on_area_entered(area: Area2D) -> void:
 	if not area.is_in_group("hitbox"):
 		return
 		
+	if area.has_method("try_register_hit"):
+		if not area.try_register_hit(self):
+			return
+
 	var incoming: float = area.damage * damage_multiplier
 	if health:
 		health.damage(incoming)
-	
+		
 	hurt.emit(incoming, area.source_node)
+	
+	#if _body.has_method("apply_knockback"):
+		#var from: Vector2 = area.global_position
+		#var dir: Vector2 = _body.global_position - from
+		#if dir.length() < 0.01:
+			#dir = Vector2.RIGHT.rotated(randf() * TAU)
+		#_body.apply_knockback(dir.normalized(), area.knockback_force)
+		#
+		
+		
+		

@@ -25,6 +25,12 @@ var _dash_cd_timer := 0.0
 ###############################################
 var _base_sprite_scale = Vector2.ONE
 var _bob_time := 0.0
+const KNOCKBACK_DECAY := 1700.0
+const KNOCKBACK_TAKEN := 0.6
+
+var _knockback := Vector2.ZERO
+
+
 
 func _ready() -> void:
 	_last_good_pos = global_position
@@ -39,7 +45,7 @@ func _physics_process(delta: float) -> void:
 		velocity = _dash_dir * dash_speed
 	else:
 		velocity = _get_move_input() * move_speed
-
+		#_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
 
 	move_and_slide()
 	if _finite(global_position):
@@ -108,3 +114,6 @@ func _update_body_juice(delta: float, moving: bool) -> void:
 	var amp := 1.6 if moving else 0.8
 	_bob_time += delta * freq
 	player_sprite.position.y = sin(_bob_time) * amp
+#
+#func apply_knockback(dir: Vector2, force: float) -> void:
+	#_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
