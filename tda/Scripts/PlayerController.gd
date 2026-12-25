@@ -37,7 +37,7 @@ var _knockback := Vector2.ZERO
 
 func _ready() -> void:
 	hurtbox.invunlnerable = false
-	print(hurtbox.invunlnerable)
+	#print(hurtbox.invunlnerable)
 	_last_good_pos = global_position
 	_base_sprite_scale = player.scale
 
@@ -122,14 +122,12 @@ func _update_body_juice(delta: float, moving: bool) -> void:
 	player_sprite.position.y = sin(_bob_time) * amp
 #
 func apply_knockback(dir: Vector2, force: float) -> void:
-	#print("KNOCKBACK RECIEVED")
 	_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
 
 
 func _handle_attack_input() -> void:
 	if Input.is_action_just_pressed("swap_wepon"):
 		weapon.swap()
-		print("swap")
 	if Input.is_action_just_pressed("quick_attack"):
 		weapon.try_quick_attack()
 	elif Input.is_action_just_pressed("heavy_attack"):

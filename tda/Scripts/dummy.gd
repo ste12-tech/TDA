@@ -10,7 +10,6 @@ var _knockback := Vector2.ZERO
 func _ready() -> void:
 	health.died.connect(_on_health_died)
 	add_to_group("hitbox")
-	print("DUMMY HITBOX READY")
 
 func _physics_process(delta: float) -> void:
 	velocity = _knockback
@@ -21,5 +20,4 @@ func _on_health_died() -> void:
 	queue_free()
 	
 func apply_knockback(dir: Vector2, force: float) -> void:
-	print("KNOCKBACK RECIEVED")
 	_knockback = dir.normalized() * force * KNOCKBACK_TAKEN

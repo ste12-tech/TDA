@@ -58,7 +58,7 @@ func _ready() -> void:
 func _enable_hitbox() -> void:
 	attack_hitbox.monitoring = true
 	attack_hitbox.set_deferred("monitorable", true)
-	hitbox_shape.set_deferred("monitorable", true)
+	hitbox_shape.set_deferred("disabled", false)
 	
 func _disable_hitbox() -> void:
 	hitbox_shape.set_deferred("disabled", true)
@@ -83,6 +83,7 @@ func _process(delta: float) -> void:
 	
 
 func try_quick_attack() -> void:
+	print("quick attack recieved")
 	if state != State.IDLE or _cooldown > 0.0:
 		return
 	_current_is_heavy = false
@@ -90,6 +91,7 @@ func try_quick_attack() -> void:
 	_begin_active()
 	
 func try_heavy_attack() -> void:
+	print("heavy attack recieved")
 	if state != State.IDLE or _cooldown > 0.0:
 		return
 	_current_is_heavy = true
@@ -100,18 +102,18 @@ func try_heavy_attack() -> void:
 	
 	
 func _begin_active() -> void:
+	_enable_hitbox()
 	state = State.ACTIVE
 	var p := _profile()
 	_state_timer = float(p["h_active"]) if _current_is_heavy else float(p["q_active"])
 	
 	var size: Vector2 = p["h_box"] if _current_is_heavy else p["q_box"]
-	var offset: float = float(p["h_off"]) if _current_is_heavy else float(p["q_kb"])
+	var offset: float = float(p["h_off"]) if _current_is_heavy else float(p["q_off"])
 	(hitbox_shape.shape as RectangleShape2D).size = size
 	hitbox_shape.position = Vector2(offset, 0)
 	attack_hitbox.damage = _compute_damage()
 	attack_hitbox.knockback_force = float(p["h_kb"]) if _current_is_heavy else float(p["q_kb"])
 	attack_hitbox.reset_hits()
-	_enable_hitbox()
 
 	
 	
