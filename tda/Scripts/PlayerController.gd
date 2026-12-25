@@ -9,7 +9,7 @@ extends CharacterBody2D
 @export var move_speed: float = 180.0
 #@onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var sprite_2d: Sprite2D = $WeaponPivot/WeaponSprite
-@onready var hitbox: HitboxComponent = $WeaponPivot/HitboxComponent
+@onready var hitbox: HitboxComponent = $WeaponPivot/AttackHitbox
 @onready var weapon: WeaponController = $WeaponPivot
 ##############################################
 var _last_good_pos := Vector2.ZERO
@@ -122,11 +122,14 @@ func _update_body_juice(delta: float, moving: bool) -> void:
 	player_sprite.position.y = sin(_bob_time) * amp
 #
 func apply_knockback(dir: Vector2, force: float) -> void:
-	print("KNOCKBACK RECIEVED")
+	#print("KNOCKBACK RECIEVED")
 	_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
 
 
 func _handle_attack_input() -> void:
+	if Input.is_action_just_pressed("swap_wepon"):
+		weapon.swap()
+		print("swap")
 	if Input.is_action_just_pressed("quick_attack"):
 		weapon.try_quick_attack()
 	elif Input.is_action_just_pressed("heavy_attack"):
