@@ -4,7 +4,7 @@ extends CharacterBody2D
 ###########################
 @onready var health: HealthComponent = $Health
 @onready var hurtbox: HurtboxComponent = $Hurtbox
-@onready var player_sprite: Sprite2D = $PlayerSprite
+@onready var player_sprite: Sprite2D = $Sprite2D
 @onready var player: PlayerController = $"."
 @export var move_speed: float = 180.0
 #@onready var weapon_pivot: Node2D = $WeaponPivot
@@ -40,7 +40,7 @@ func _ready() -> void:
 	#print(hurtbox.invunlnerable)
 	_last_good_pos = global_position
 	_base_sprite_scale = player.scale
-
+	
 func _physics_process(delta: float) -> void:
 	_handle_attack_input()
 	
@@ -132,3 +132,8 @@ func _handle_attack_input() -> void:
 		weapon.try_quick_attack()
 	elif Input.is_action_just_pressed("heavy_attack"):
 		weapon.try_heavy_attack()
+
+func lunge(dir: Vector2, force: float) -> void:
+	if _is_dashing or dir.length() < 0.01:
+		return
+	_knockback = dir.normalized() * force

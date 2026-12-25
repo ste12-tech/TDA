@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cmpo6jeled22d" path="res://Scenes/player.tscn" id="1_r150o"]
 [ext_resource type="PackedScene" uid="uid://cfgmqdob4ob52" path="res://Scenes/Hazzard.tscn" id="2_idj7w"]
 [ext_resource type="Script" uid="uid://bf7fscqfq3xqi" path="res://Scripts/PlayerCamera.gd" id="2_kln2b"]
+[ext_resource type="PackedScene" uid="uid://e5fefdk6wxiu" path="res://Scenes/EnemyBase.tscn" id="5_pbw6q"]
 [ext_resource type="PackedScene" uid="uid://b6no3gv5t37ws" path="res://Scenes/dummy.tscn" id="6_v1gob"]
 
 [node name="Main" type="Node2D" unique_id=1441848251]
@@ -21,3 +22,6 @@ position = Vector2(381, 236)
 
 [node name="Dummy" parent="." unique_id=1104317085 instance=ExtResource("6_v1gob")]
 position = Vector2(443, 198)
+
+[node name="EnemyBase" parent="." unique_id=24563988 instance=ExtResource("5_pbw6q")]
+position = Vector2(328, 200)

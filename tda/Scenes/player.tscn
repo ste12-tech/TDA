@@ -24,7 +24,7 @@ collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_cvnsp")
 
-[node name="PlayerSprite" type="Sprite2D" parent="." unique_id=86486091]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=86486091]
 texture = ExtResource("1_v0iea")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=767671579]
@@ -36,9 +36,9 @@ debug_color = Color(0.8476735, 0.37626213, 0, 0.41960785)
 script = ExtResource("5_3smsa")
 
 [node name="WeaponSprite" type="Sprite2D" parent="WeaponPivot" unique_id=644125018]
-position = Vector2(14, 1)
+position = Vector2(14.163506, 1)
 rotation = 1.5707964
-scale = Vector2(0.5, 0.5)
+scale = Vector2(0.6, 0.62043816)
 texture = ExtResource("3_6t5aa")
 
 [node name="AttackHitbox" type="Area2D" parent="WeaponPivot" unique_id=603413904]
