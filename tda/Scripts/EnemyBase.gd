@@ -102,6 +102,14 @@ func show_telegraph_circle(radius: float, color := Color(1, 0.15, 0.15, 0.5)) ->
 	telegraph.modulate = color
 	telegraph.visible = true
 
+func show_telegraph_rect(length: float, width: float, direction: Vector2,
+		color := Color(1, 0.2, 0.2, 0.55)) -> void:
+	telegraph.rotation = direction.angle()
+	telegraph.scale = Vector2(length / 64.0, width / 64.0)
+	telegraph.position = Vector2(length * 0.5, 0).rotated(direction.angle())
+	telegraph.modulate = color
+	telegraph.visible = true
+	
 func _tick_telegraph(delta: float) -> void:
 	if not telegraph.visible:
 		return

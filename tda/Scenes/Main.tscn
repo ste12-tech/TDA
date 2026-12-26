@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cmpo6jeled22d" path="res://Scenes/player.tscn" id="1_r150o"]
 [ext_resource type="Script" uid="uid://bf7fscqfq3xqi" path="res://Scripts/PlayerCamera.gd" id="2_kln2b"]
 [ext_resource type="PackedScene" uid="uid://ccbbcrmpbi6m3" path="res://Scenes/GruntEnemy.tscn" id="3_kln2b"]
+[ext_resource type="PackedScene" uid="uid://bw884puiktlm6" path="res://Scenes/ChargerEnemy.tscn" id="4_rgh2o"]
 
 [node name="Main" type="Node2D" unique_id=1441848251]
 
@@ -17,3 +18,6 @@ target_path = NodePath("../Player")
 
 [node name="EnemyBase" parent="." unique_id=1104317085 instance=ExtResource("3_kln2b")]
 position = Vector2(333, 208)
+
+[node name="ChargerEnemy" parent="." unique_id=542207015 instance=ExtResource("4_rgh2o")]
+position = Vector2(334, 254)

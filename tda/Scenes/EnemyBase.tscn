@@ -6,17 +6,17 @@
 [ext_resource type="Script" uid="uid://mc37tbiljpe6" path="res://Scripts/HurtBox.gd" id="4_bbnh7"]
 [ext_resource type="Script" uid="uid://cimbwylpb4o3u" path="res://Scripts/HitboxComponent.gd" id="5_5tx5j"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_0f5a5"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wxy5m"]
 resource_local_to_scene = true
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_majfa"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ehnh3"]
 resource_local_to_scene = true
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_lol7t"]
 resource_local_to_scene = true
 
 [sub_resource type="Gradient" id="Gradient_lol7t"]
-offsets = PackedFloat32Array(0.30120483, 0.8614458)
+offsets = PackedFloat32Array(0.6626506, 0.74698794)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_majfa"]
@@ -34,7 +34,7 @@ texture = ExtResource("2_0f5a5")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1185392671]
 scale = Vector2(1.0080273, 1)
-shape = SubResource("CircleShape2D_0f5a5")
+shape = SubResource("RectangleShape2D_wxy5m")
 debug_color = Color(0.38083687, 0.4806041, 0.9848309, 0.41960785)
 
 [node name="Health" type="Node" parent="." unique_id=1539191105]
@@ -48,7 +48,7 @@ script = ExtResource("4_bbnh7")
 metadata/_custom_type_script = "uid://mc37tbiljpe6"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1874912800]
-shape = SubResource("CircleShape2D_majfa")
+shape = SubResource("RectangleShape2D_ehnh3")
 debug_color = Color(0.967213, 0, 0.47868943, 0.41960785)
 
 [node name="HitboxComponent" type="Area2D" parent="." unique_id=1865718565]

@@ -13,6 +13,16 @@ radius = 8.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_0f5a5"]
 radius = 9.0
 
+[sub_resource type="Gradient" id="Gradient_vcju3"]
+offsets = PackedFloat32Array(0.6626506, 0.74698794)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_54og0"]
+gradient = SubResource("Gradient_vcju3")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="EnemyBase" unique_id=1104317085 instance=ExtResource("1_gow5y")]
 script = ExtResource("2_vcju3")
 attack_range = 45.0
@@ -37,3 +47,4 @@ debug_color = Color(0.6052198, 0.54160255, 1.92523e-07, 0.41960785)
 
 [node name="Telegraph" parent="." index="5" unique_id=78584679]
 scale = Vector2(0.3515625, 0.34375)
+texture = SubResource("GradientTexture2D_54og0")
