@@ -6,7 +6,26 @@
 [ext_resource type="Script" uid="uid://mc37tbiljpe6" path="res://Scripts/HurtBox.gd" id="4_bbnh7"]
 [ext_resource type="Script" uid="uid://cimbwylpb4o3u" path="res://Scripts/HitboxComponent.gd" id="5_5tx5j"]
 
-[node name="EnemyBase" type="CharacterBody2D" unique_id=1104317085]
+[sub_resource type="CircleShape2D" id="CircleShape2D_0f5a5"]
+resource_local_to_scene = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_majfa"]
+resource_local_to_scene = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_lol7t"]
+resource_local_to_scene = true
+
+[sub_resource type="Gradient" id="Gradient_lol7t"]
+offsets = PackedFloat32Array(0.30120483, 0.8614458)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_majfa"]
+gradient = SubResource("Gradient_lol7t")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="EnemyBase" type="CharacterBody2D" unique_id=1104317085 groups=["enemy"]]
 script = ExtResource("1_lol7t")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1073718936]
@@ -15,6 +34,7 @@ texture = ExtResource("2_0f5a5")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1185392671]
 scale = Vector2(1.0080273, 1)
+shape = SubResource("CircleShape2D_0f5a5")
 debug_color = Color(0.38083687, 0.4806041, 0.9848309, 0.41960785)
 
 [node name="Health" type="Node" parent="." unique_id=1539191105]
@@ -28,6 +48,7 @@ script = ExtResource("4_bbnh7")
 metadata/_custom_type_script = "uid://mc37tbiljpe6"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1874912800]
+shape = SubResource("CircleShape2D_majfa")
 debug_color = Color(0.967213, 0, 0.47868943, 0.41960785)
 
 [node name="HitboxComponent" type="Area2D" parent="." unique_id=1865718565]
@@ -39,6 +60,9 @@ knockback_force = 2000.0
 metadata/_custom_type_script = "uid://cimbwylpb4o3u"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent" unique_id=832509000]
+shape = SubResource("CircleShape2D_lol7t")
 
 [node name="Telegraph" type="Sprite2D" parent="." unique_id=78584679]
 visible = false
+scale = Vector2(0.4, 0.4)
+texture = SubResource("GradientTexture2D_majfa")

@@ -18,11 +18,12 @@ size = Vector2(11, 12)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6ecxc"]
 size = Vector2(14, 15)
 
-[node name="Player" type="CharacterBody2D" unique_id=1669097848]
+[node name="Player" type="CharacterBody2D" unique_id=1669097848 groups=["player"]]
 z_index = 5
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_cvnsp")
+metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=86486091]
 texture = ExtResource("1_v0iea")

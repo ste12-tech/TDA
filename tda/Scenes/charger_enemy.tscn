@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dbt05agubqbsw"]
+
+[ext_resource type="PackedScene" uid="uid://e5fefdk6wxiu" path="res://Scenes/EnemyBase.tscn" id="1_sfmdw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jf2li"]
+resource_local_to_scene = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_nx7pv"]
+resource_local_to_scene = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ucqou"]
+resource_local_to_scene = true
+
+[node name="ChargerEnemy" unique_id=1104317085 instance=ExtResource("1_sfmdw")]
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=1185392671]
+shape = SubResource("CircleShape2D_jf2li")
+
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(79771661) index="0" unique_id=1874912800]
+shape = SubResource("CircleShape2D_nx7pv")
+
+[node name="CollisionShape2D" parent="HitboxComponent" parent_id_path=PackedInt32Array(1865718565) index="0" unique_id=832509000]
+shape = SubResource("CircleShape2D_ucqou")
