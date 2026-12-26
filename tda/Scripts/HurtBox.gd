@@ -50,4 +50,5 @@ func _on_area_entered(area: Area2D) -> void :
 			dir = Vector2.RIGHT.rotated(randf() * TAU)
 			print("Force: ", area.knockback_force)
 		_body.apply_knockback(dir.normalized(), area.knockback_force)
-		
+	if area.has_method("on_hurtbox_hit"):
+		area.on_hurtbox_hit()

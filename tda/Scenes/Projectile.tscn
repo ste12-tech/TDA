@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://csicle5e3y1kr"]
+
+[ext_resource type="Script" uid="uid://wkcuflhmt6cj" path="res://Scripts/Projectile.gd" id="1_lal66"]
+[ext_resource type="Texture2D" uid="uid://civ0nyorrq813" path="res://Assets/Tiles/tile_0104.png" id="2_k1cl8"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1ig2n"]
+
+[node name="Projectile" type="Area2D" unique_id=1979753421]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("1_lal66")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=206380311]
+rotation = 1.5707964
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_k1cl8")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=512478578]
+shape = SubResource("CircleShape2D_1ig2n")

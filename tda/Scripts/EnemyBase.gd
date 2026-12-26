@@ -23,6 +23,7 @@ var state_timer: float = 0.0
 var _knockabck := Vector2.ZERO
 var _player: Node2D = null
 var _tele_elapsed := 0.0
+var _hitstun := 0.0
 
 func _ready() -> void:
 	health.max_health = max_health
@@ -42,21 +43,45 @@ func _ai_process(_delta: float) -> void:
 	pass
 
 func _physics_process(delta: float) -> void:
-	if state == State.DEAD:
+	#if state == State.DEAD:
+		#return
+	#if _player == null or not is_instance_valid(_player):
+		#_player = get_tree().get_first_node_in_group("player")
+	#_ai_process(delta)
+	#_tick_telegraph(delta)
+	#if _hitstun > 0.0: 
+		#_hitstun -= delta
+		#velocity = Vector2.ZERO
+	#if _player and is_instance_valid(_player):
+		#sprite.flip_h = _player.global_position.x < global_position.x
+		#
+	#velocity += _knockabck
+	#_knockabck = _knockabck.move_toward(Vector2.ZERO, 1200 * delta)
+	#move_and_slide()
+	
+
+	if state == State.DEAD or not is_inside_tree():
 		return
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player")
 	_ai_process(delta)
 	_tick_telegraph(delta)
+	if _hitstun > 0.0:
+		_hitstun -= delta
+		velocity = Vector2.ZERO
 	if _player and is_instance_valid(_player):
-		sprite.flip_h = _player.global_position.x < global_position.x
-		
+		var direction := _player.global_position - global_position
+		if is_finite(direction.x) and is_finite(direction.y):
+			sprite.flip_h = direction.x < 0.0
 	velocity += _knockabck
-	_knockabck = _knockabck.move_toward(Vector2.ZERO, 1200 * delta)
+	_knockabck = _knockabck.move_toward(Vector2.ZERO, 1200.0 * delta)
 	move_and_slide()
 	
 func apply_knockback(direction: Vector2, force: float) -> void:
-	_knockabck = direction * force 
+	if not (is_finite(direction.x) and is_finite(direction.y)):
+		return
+	_knockabck = direction * force
+	_hitstun = maxf(_hitstun, clampf(force / 1800.0, 0.8, 0.22))
 	
 func die() -> void:
 	if state == State.DEAD:
@@ -74,8 +99,15 @@ func has_player() -> bool:
 	return _player != null and is_instance_valid(_player)
 
 func dir_to_player() -> Vector2:
+	#var d := player_pos() - global_position
+	#return d.normalized() if d.length() > 0.001 else Vector2.RIGHT
+	
 	var d := player_pos() - global_position
-	return d.normalized() if d.length() > 0.001 else Vector2.RIGHT
+	if not is_finite(d.x) or not is_finite(d.y):
+		return Vector2.RIGHT
+	if d.length_squared() < 0.000001:
+		return Vector2.RIGHT
+	return d.normalized()
 	
 func distance_to_player() -> float:
 	return global_position.distance_to(player_pos())
