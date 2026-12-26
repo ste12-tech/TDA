@@ -6,15 +6,6 @@
 [ext_resource type="Script" uid="uid://mc37tbiljpe6" path="res://Scripts/HurtBox.gd" id="4_bbnh7"]
 [ext_resource type="Script" uid="uid://cimbwylpb4o3u" path="res://Scripts/HitboxComponent.gd" id="5_5tx5j"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1ig2n"]
-radius = 6.0
-height = 18.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1qqob"]
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_1ig2n"]
-radius = 19.026299
-
 [node name="EnemyBase" type="CharacterBody2D" unique_id=1104317085]
 script = ExtResource("1_lol7t")
 
@@ -24,7 +15,6 @@ texture = ExtResource("2_0f5a5")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1185392671]
 scale = Vector2(1.0080273, 1)
-shape = SubResource("CapsuleShape2D_1ig2n")
 debug_color = Color(0.38083687, 0.4806041, 0.9848309, 0.41960785)
 
 [node name="Health" type="Node" parent="." unique_id=1539191105]
@@ -38,7 +28,6 @@ script = ExtResource("4_bbnh7")
 metadata/_custom_type_script = "uid://mc37tbiljpe6"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1874912800]
-shape = SubResource("CapsuleShape2D_1qqob")
 debug_color = Color(0.967213, 0, 0.47868943, 0.41960785)
 
 [node name="HitboxComponent" type="Area2D" parent="." unique_id=1865718565]
@@ -50,7 +39,6 @@ knockback_force = 2000.0
 metadata/_custom_type_script = "uid://cimbwylpb4o3u"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent" unique_id=832509000]
-shape = SubResource("CircleShape2D_1ig2n")
 
 [node name="Telegraph" type="Sprite2D" parent="." unique_id=78584679]
 visible = false
