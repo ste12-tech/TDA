@@ -3,19 +3,22 @@ extends EnemyBase
 
 @export var attack_range: float = 28.0
 @export var attack_cooldown: float = 0.6
-@export var attack_active_time: float = 0.18
+@export var attack_active_time: float = 0.1
 @export var recovery_time: float = 0.2
-@export var telegraph_time: float = 0.45
+@export var telegraph_time: float = 0.18
 
 var _cd: float = 0.0
+var _weave_phase: float = 0.0
+var _weave_time: float = 0.45
 
 func _on_ready() -> void:
 	max_health = 18.0
 	speed = 140.0
 	attack_damage = 7.0
-	attack_knockback = 200.0
+	attack_knockback = 120.0
 	health.max_health = max_health
 	health.current_health = max_health
+	
 	state = State.CHASE
 	hide_telegraph()
 
