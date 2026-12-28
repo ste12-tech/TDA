@@ -53,9 +53,7 @@ func _on_enemy_defeted(_enemy: Node) -> void:
 	if _alive <= 0:
 		_clear_active_room()
 		
-func _clear_active_room() -> void:
-	print("ROOM CLEARED")
-	
+
 
 func _wave_list(depth: int) -> Array:
 	var list: Array = []
@@ -74,4 +72,12 @@ func _wave_list(depth: int) -> Array:
 	return list
 	
 	
-	
+func _clear_active_room() -> void:
+	GameManager.slow_mo(0.35, 0.35)
+	_set_status("ROOM CLEARED", 1.5)
+	AudioManager.play("room_clear")
+
+
+func _set_status(text: String, auto_hide: float) -> void:
+	if GameManager.hud and GameManager.hud.has_method("show_status"):
+		GameManager.hud.show_status(text, auto_hide)

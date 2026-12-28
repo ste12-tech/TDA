@@ -110,9 +110,14 @@ func _update_dash(delta: float) -> void:
 	if Input.is_action_just_pressed("dash") and _dash_cd_timer <= 0.0:
 		_start_dash()
 func get_dash_ratio() -> float:
-	if dash_cooldown <= 0:
+	if dash_cooldown <= 0.0:
 		return 1.0
-	return clamp(1.0 - dash_cooldown / dash_cooldown, 0.0, 1.0)
+
+	return clampf(
+		1.0 - (_dash_cd_timer / dash_cooldown),
+		0.0,
+		1.0
+	)
 #########################################]###
 func _update_body_juice(delta: float, moving: bool) -> void:
 	if _is_dashing:
