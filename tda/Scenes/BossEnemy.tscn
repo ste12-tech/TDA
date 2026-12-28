@@ -15,14 +15,16 @@ resource_local_to_scene = true
 radius = 5.7513585
 
 [sub_resource type="Gradient" id="Gradient_124i6"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+offsets = PackedFloat32Array(0.9939759, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_ccy0q"]
 gradient = SubResource("Gradient_124i6")
 
-[node name="CasterEnemy" unique_id=1104317085 instance=ExtResource("1_jfpgj")]
+[node name="BossEnemy" unique_id=1104317085 instance=ExtResource("1_jfpgj")]
 scale = Vector2(2, 2)
 script = ExtResource("2_jfpgj")
+projectile_damage = 12.0
 
 [node name="Sprite2D" parent="." index="0" unique_id=1073718936]
 rotation = 0.0
@@ -49,7 +51,6 @@ scale = Vector2(2, 2)
 shape = SubResource("CircleShape2D_465ee")
 
 [node name="Telegraph" parent="." index="5" unique_id=78584679]
-visible = true
-position = Vector2(-1.3411045e-06, -1.4305115e-06)
-scale = Vector2(0.71875006, 0.71875)
+position = Vector2(-0.24999952, 2.1457672e-06)
+scale = Vector2(0.8203125, 0.79687506)
 texture = SubResource("GradientTexture2D_ccy0q")

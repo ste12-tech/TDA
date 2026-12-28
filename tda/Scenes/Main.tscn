@@ -2,11 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cmpo6jeled22d" path="res://Scenes/player.tscn" id="1_r150o"]
 [ext_resource type="Script" uid="uid://bf7fscqfq3xqi" path="res://Scripts/PlayerCamera.gd" id="2_kln2b"]
-[ext_resource type="PackedScene" uid="uid://ccbbcrmpbi6m3" path="res://Scenes/GruntEnemy.tscn" id="3_kln2b"]
-[ext_resource type="PackedScene" uid="uid://bw884puiktlm6" path="res://Scenes/ChargerEnemy.tscn" id="4_rgh2o"]
-[ext_resource type="PackedScene" uid="uid://cbdwhdvj6c4fy" path="res://Scenes/CasterEnemy.tscn" id="5_pbw6q"]
-[ext_resource type="PackedScene" uid="uid://bpl1tjcm7oluo" path="res://Scenes/BruteEnemy.tscn" id="6_v1gob"]
-[ext_resource type="PackedScene" uid="uid://bqwtbd63cd6gb" path="res://Scenes/Scitterling.tscn" id="7_jw32o"]
+[ext_resource type="PackedScene" uid="uid://dbp8qrvgk6wly" path="res://Scenes/BossEnemy.tscn" id="3_kln2b"]
 
 [node name="Main" type="Node2D" unique_id=1441848251]
 
@@ -19,30 +15,5 @@ zoom = Vector2(4, 4)
 script = ExtResource("2_kln2b")
 target_path = NodePath("../Player")
 
-[node name="EnemyBase" parent="." unique_id=1104317085 instance=ExtResource("3_kln2b")]
-position = Vector2(333, 208)
-
-[node name="ChargerEnemy" parent="." unique_id=542207015 instance=ExtResource("4_rgh2o")]
-position = Vector2(334, 254)
-charge_speed = 360.0
-charge_range = 360.0
-cooldown = 1.8
-windup_time = 0.5
-charge_time = 0.45
-recovery_time = 0.45
-max_health = 50.0
-speed = 95.0
-attack_damage = 12.0
-attack_knockback = 180.0
-
-[node name="CasterEnemy" parent="." unique_id=483577681 instance=ExtResource("5_pbw6q")]
-position = Vector2(508, 195)
-preferred_distance = 180.0
-fire_cooldown = 1.5
-projectile_damage = 10.0
-
-[node name="BruteEnemy" parent="." unique_id=2001828155 instance=ExtResource("6_v1gob")]
-position = Vector2(538, 299)
-
-[node name="Scitterling" parent="." unique_id=403579093 instance=ExtResource("7_jw32o")]
-position = Vector2(386, 289)
+[node name="BossEnemy" parent="." unique_id=1104317085 instance=ExtResource("3_kln2b")]
+position = Vector2(524, 278)
