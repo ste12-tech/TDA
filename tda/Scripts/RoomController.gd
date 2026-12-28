@@ -9,6 +9,7 @@ const SKITTER_SCENE := preload("res://Scenes/Scitterling.tscn")
 
 @onready var player: PlayerController = $Player
 @onready var enemies: Node2D = $Enemies
+@onready var floor_layer: Dungon = $Floor
 
 var _alive: int = 0
 
@@ -16,6 +17,7 @@ func _ready() -> void:
 	randomize()
 	await get_tree().process_frame
 	_start_wave()
+	floor_layer.generate()
 	
 func _start_wave() -> void:
 	_alive = 0
