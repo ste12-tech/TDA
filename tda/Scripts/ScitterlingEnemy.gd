@@ -6,10 +6,12 @@ extends EnemyBase
 @export var attack_active_time: float = 0.1
 @export var recovery_time: float = 0.2
 @export var telegraph_time: float = 0.18
+@export var weave_amount: float = 0.45
 
 var _cd: float = 0.0
+
 var _weave_phase: float = 0.0
-var _weave_time: float = 0.45
+var _weave_time: float = 0.0
 
 func _on_ready() -> void:
 	max_health = 18.0
@@ -18,20 +20,24 @@ func _on_ready() -> void:
 	attack_knockback = 120.0
 	health.max_health = max_health
 	health.current_health = max_health
-	
+	_weave_phase = randf() * TAU
 	state = State.CHASE
-	hide_telegraph()
+	
 
 func _ai_process(delta: float) -> void:
 	if _cd > 0.0:
 		_cd -= delta
+	_weave_time += delta
+	
 	match state:
 		State.IDLE, State.CHASE:
-			velocity = dir_to_player() * speed
+			var dir := dir_to_player()
+			var wobble := dir.orthogonal() * sin(_weave_time * 7.0 + _weave_phase) * weave_amount
+			velocity = (dir + wobble).normalized() * speed
 			if has_player() and distance_to_player() <= attack_range and _cd <= 0.0:
 				_enter_telegraph()
 		State.TELEGRAPH:
-			velocity = velocity.move_toward(Vector2.ZERO, 700 * delta)
+			velocity = velocity.move_toward(Vector2.ZERO, 900 * delta)
 			state_timer -= delta
 			if state_timer <= 0.0:
 				_enter_attack()
@@ -40,7 +46,7 @@ func _ai_process(delta: float) -> void:
 			if state_timer <= 0.0:
 				_enter_recovery()
 		State.RECOVERY:
-			velocity = velocity.move_toward(Vector2.ZERO, 700 * delta)
+			velocity = -dir_to_player() * speed * 0.5
 			state_timer -= delta
 			if state_timer <= 0.0:
 				state = State.CHASE

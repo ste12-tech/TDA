@@ -44,5 +44,5 @@ projectile_damage = 10.0
 [node name="BruteEnemy" parent="." unique_id=2001828155 instance=ExtResource("6_v1gob")]
 position = Vector2(538, 299)
 
-[node name="Scitterling" parent="." unique_id=1967887803 instance=ExtResource("7_jw32o")]
-position = Vector2(377, 327)
+[node name="Scitterling" parent="." unique_id=403579093 instance=ExtResource("7_jw32o")]
+position = Vector2(386, 289)
