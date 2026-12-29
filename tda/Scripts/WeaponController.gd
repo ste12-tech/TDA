@@ -94,7 +94,7 @@ func _process(delta: float) -> void:
 	
 
 func try_quick_attack() -> void:
-	print("quick attack recieved")
+	#print("quick attack recieved")
 	if state != State.IDLE or _cooldown > 0.0:
 		return
 	_current_is_heavy = false
@@ -102,7 +102,7 @@ func try_quick_attack() -> void:
 	_begin_active()
 	
 func try_heavy_attack() -> void:
-	print("heavy attack recieved")
+	#print("heavy attack recieved")
 	if state != State.IDLE or _cooldown > 0.0:
 		return
 	_current_is_heavy = true

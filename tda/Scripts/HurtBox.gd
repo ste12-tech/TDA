@@ -24,7 +24,7 @@ func _ready() -> void:
 		_sprite.material = Juice.make_flash_material()
 
 func _on_area_entered(area: Area2D) -> void :
-	print("entered: ", area.name)
+	#print("entered: ", area.name)
 	if invunlnerable:
 		return
 	if not area.is_in_group("hitbox"):
@@ -43,12 +43,12 @@ func _on_area_entered(area: Area2D) -> void :
 	hurt.emit(incoming, area.source_node)
 	if _body.has_method("apply_knockback"):
 		
-		print("KNOCKBACK FUNCTION FOUND!")
+		#print("KNOCKBACK FUNCTION FOUND!")
 		var from: Vector2 = area.global_position
 		var dir: Vector2 = _body.global_position - from
 		if dir.length() < 0.01:
 			dir = Vector2.RIGHT.rotated(randf() * TAU)
-			print("Force: ", area.knockback_force)
+			#print("Force: ", area.knockback_force)
 		_body.apply_knockback(dir.normalized(), area.knockback_force)
 	if area.has_method("on_hurtbox_hit"):
 		area.on_hurtbox_hit()

@@ -6,56 +6,48 @@ const CHARGER_SCENE := preload("res://Scenes/ChargerEnemy.tscn")
 const CASTER_SCENE := preload("res://Scenes/CasterEnemy.tscn")
 const BRUTE_SCENE := preload("res://Scenes/BruteEnemy.tscn")
 const SKITTER_SCENE := preload("res://Scenes/Scitterling.tscn")
+const BOSS_SCENE := preload("res://Scenes/BossEnemy.tscn")
 
 @onready var player: PlayerController = $Player
 @onready var enemies: Node2D = $Enemies
 @onready var floor_layer: Dungon = $Floor
 
+var _living_enemies: Dictionary = {}
 var _alive: int = 0
-
+var _current_room: int = -2
+var _active_room: int = -1
+var _floor_depth: int = 1
+var _busy: bool = false
 func _ready() -> void:
 	randomize()
 	await get_tree().process_frame
-	floor_layer.generate()
-	#player.global_position = floor_layer.entrance_center()
+	_enter_floor(1)
+	print(_alive)
+func _physics_process(delta: float) -> void:
+	if _busy or _active_room != -1 or player == null:
+		return
+	var here := floor_layer.room_at(player.global_position)
+	if here < 0:
+		return
+	var r: Rect2i = floor_layer.rooms[here]["rect"]
+	var interior := Rect2(Vector2(r.position) * Dungon.TILE, Vector2(r.size) * Dungon.TILE).grow(-16.0)
 	
-func _start_wave() -> void:
-	_alive = 0
-	for scene in _wave_list(1):
-		_spawn(scene)
-		
-func _spawn(scene: PackedScene) -> void:
-	var e := scene.instantiate()
-	enemies.add_child(e)
-	e.global_position = _random_spawn_point()
-	e.defeted.connect(_on_enemy_defeted)
-	_alive += 1
-	if e.has_method("spawn_in"):
-		e.spawn_in()
+	var player_local := floor_layer.to_local(player.global_position)
 	
-func _random_spawn_point() -> Vector2:
-	var room := Rect2(Vector2(64, 64), Vector2(320, 200))
-	for attemt in 12:
-		var p := Vector2(
-			randf_range(room.position.x, room.end.x),
-			randf_range(room.position.y, room.end.y)
-		)
-		if player == null or p.distance_to(player.global_position) > 120.0:
-			return p
-	var corners := [room.position, Vector2(room.end.x, room.position.y),
-		room.end, Vector2(room.position.x, room.end.y)]
-	var best: Vector2 = corners[0]
-	for p: Vector2 in corners:
-		if p.distance_squared_to(player.global_position) > best.distance_squared_to(player.global_position):
-			best = p
-	return best
+	if not interior.has_point(player_local):
+		return
+	if here != _current_room:
+		_current_room = here
+		_on_enter_room(here)
+
 
 func _on_enemy_defeted(_enemy: Node) -> void:
 	_alive -= 1
+	print("-1 enemy")
+	print(_alive)
 	if _alive <= 0:
 		_clear_active_room()
 		
-
 
 func _wave_list(depth: int) -> Array:
 	var list: Array = []
@@ -73,13 +65,113 @@ func _wave_list(depth: int) -> Array:
 			list.append(BRUTE_SCENE)
 	return list
 	
-	
-func _clear_active_room() -> void:
-	GameManager.slow_mo(0.35, 0.35)
-	_set_status("ROOM CLEARED", 1.5)
-	AudioManager.play("room_clear")
-
 
 func _set_status(text: String, auto_hide: float) -> void:
 	if GameManager.hud and GameManager.hud.has_method("show_status"):
 		GameManager.hud.show_status(text, auto_hide)
+
+func _enter_floor(depth: int) -> void:
+	_floor_depth = depth
+	GameManager.run_stats["floor"] = depth
+	_alive = 0
+	floor_layer.generate(depth)
+	player.global_position = floor_layer.entrance_center()
+	_current_room = -2
+	_active_room = -1
+	_set_status("Floor %d - clear the boss room" % depth, 2.0)
+	var mm := get_tree().get_first_node_in_group("Minimap")
+	if mm and mm.has_method("set_dungon"):
+		mm.set_dungon(floor_layer)
+
+func _on_enter_room(i: int) -> void:
+	if i < 0:
+		return
+	var room: Dictionary = floor_layer.rooms[i]
+	if room["cleared"] or room["type"] == Dungon.RoomType.ENTRANCE:
+		return
+	match room["type"]:
+		Dungon.RoomType.COMBAT:
+			_start_combat(i)
+		Dungon.RoomType.BOSS:
+			_start_boss(i)
+			
+func _start_combat(i: int) -> void:
+	_active_room = i
+	floor_layer.lock_room(i)
+	_alive = 0
+	for scene in _wave_list(_floor_depth):
+		_spawn(scene, i)
+	_set_status("Fight!", 1.0)
+	
+#func _spawn(scene: PackedScene, room_index: int) -> void:
+	#if scene == null:
+		#push_error("Enemy scene is missing!")
+		#return
+#
+	#var e := scene.instantiate()
+#
+	#if e == null:
+		#push_error("Failed to instantiate enemy!")
+		#return
+	#enemies.add_child(e)
+	#var spawn_position := floor_layer.random_point_in_room(
+		#room_index,
+		#player.global_position,
+		#120.0
+	#)
+	#e.global_position = spawn_position
+	#if e.has_signal("defeted"):
+		#e.defeted.connect(_on_enemy_defeted)
+	#if e.has_method("spawn_in"):
+		#e.spawn_in()
+	#_alive += 1
+	#
+func _spawn(scene: PackedScene, room_index: int) -> void:
+	print("BEFORE SPAWN: ", _alive)
+	var e := scene.instantiate()
+	if e == null:
+		return
+	enemies.add_child(e)
+	e.defeted.connect(_on_enemy_defeted)
+	var spawn_position := floor_layer.random_point_in_room(
+		room_index,
+		player.global_position,
+		120.0
+	)
+	e.global_position = spawn_position
+	_alive += 1
+	print("AFTER SPAWN: ", e.name, " | Count: ", _alive)
+	if e.has_method("spawn_in"):
+		e.spawn_in()
+		
+func _start_boss(i: int) -> void:
+	_active_room = i
+	floor_layer.lock_room(i)
+	_alive = 0
+	var boss := BOSS_SCENE.instantiate()
+	enemies.add_child(boss)
+	boss.global_position = floor_layer.room_center_world(i)
+	if boss.has_method("set_level"):
+		boss.set_level(_floor_depth)
+	boss.defeted.connect(_on_enemy_defeted)
+	if boss.has_method("spawn_in"):
+		boss.spawn_in()
+	_alive += 1
+	_set_status("The Forge Warden", 2.0)
+	
+func _clear_active_room() -> void:
+	var i := _active_room
+	if i < 0:
+		return
+	_active_room = -1
+	floor_layer.rooms[i]["cleared"] = true
+	floor_layer.unlock_room(i)
+	GameManager.slow_mo(0.35, 0.35)
+	GameManager.run_stats["rooms_cleared"] += 1
+	_set_status("ROOM CLEARED", 1.5)
+	if floor_layer.rooms[i]["type"] == Dungon.RoomType.BOSS:
+		_busy = true
+		await get_tree().create_timer(1.5).timeout
+		_enter_floor(_floor_depth + 1)
+		_busy = false
+	print("UnlockRooomsent")

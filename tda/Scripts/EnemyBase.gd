@@ -97,7 +97,8 @@ func die() -> void:
 	AudioManager.play("enemy_death")
 	defeted.emit(self)
 	queue_free()
-	
+	print("ENEMY DIED: ", name, " | ID: ", get_instance_id())
+
 func player_pos() -> Vector2:
 	return _player.global_position if (_player and is_instance_valid(_player)) else global_position
 

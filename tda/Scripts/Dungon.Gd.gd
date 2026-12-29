@@ -27,6 +27,7 @@ var _gates: Node2D
 var rooms: Array = []
 var links: Array = []
 var obstacles: Array[Rect2] = []
+var _gate_nodes: Dictionary = {}
 
 func _ready() -> void:
 	_build_tileset()
@@ -45,18 +46,28 @@ func _build_tileset() -> void:
 	_src_id = ts.add_source(src)
 	tile_set = ts
 	
-func generate() -> void:
+func generate(depth: int = 1) -> void:
 	clear()
 	_free_helpers() 
 	rooms.clear()
 	_floor.clear()
 	
-	var slot := _grow_tree(7)
+	var slot := _grow_tree(clampi(5 + depth, 6, 9))
+	
 	_place_rooms(slot["order"])
 	_punch_doorways(slot["order"], slot["links"])
 	links = slot["links"]
+	_assign_types()
 	_paint()
 	
+	for i in range(rooms.size()):
+		if rooms[i]["type"] == RoomType.COMBAT or rooms[i]["type"] == RoomType.BOSS:
+			_decorate_room(rooms[i]["rect"])
+	if not _all_floor_reachable(rooms[0]["rect"].get_center()):
+		_free_helpers()
+		_paint()
+	_scatter_floor_decor()
+				
 func _paint() -> void:
 	for cell in _floor.keys():
 		set_cell(cell, _src_id, FLOOR)
@@ -320,3 +331,156 @@ func _record_door(a: Rect2i, b: Rect2i, cell: Vector2i) -> void:
 		var r: Rect2i = rooms[i]["rect"]
 		if r == a or r == b:
 			rooms[i]["doors"].append(cell)
+#
+#func _farthest_room() -> int:
+	#var distances := {0: 0}
+	#var pending: Array[int] = [0]
+	#var head := 0
+	#var farthest := 0
+	#while head < pending.size():
+		#var here := pending[head]
+		#head += 1
+		#for edge in links:
+			#var next: int = - 1
+			#if edge[0] == here: next = edge[1]
+			#elif edge[1] == here: next = edge[0]
+			#if next < 0 or distances.has(next): continue
+			#distances[next] = int(distances[here]) + 1
+			#pending.append(next)
+			#if int(distances[next]) > int(distances[farthest]): farthest = next
+	#return farthest
+func _farthest_room() -> int:
+	var entrance := room_center_world(0)
+	var farthest := 0
+	var max_distance := 0.0
+	for i in range(1, rooms.size()):
+		var distance := entrance.distance_squared_to(room_center_world(i))
+		if distance > max_distance:
+			max_distance = distance
+			farthest = i
+	return farthest
+	
+func _assign_types() -> void:
+	rooms[0]["type"] = RoomType.ENTRANCE
+	var boss_index := _farthest_room()
+	
+	if boss_index != 0:
+		rooms[boss_index]["type"] = RoomType.BOSS
+		
+	var middle: Array = []
+	for i in range(1, rooms.size()):
+		if i != boss_index:
+			middle.append(i)
+	middle.shuffle()
+	
+	var budget: int = maxi(0, middle.size() - 1)
+	var specials: Array = []
+	if budget >= 1: specials.append(RoomType.SHOP)
+	if budget >= 2: specials.append(RoomType.TREASURE)
+	if budget >= 3: specials.append(RoomType.ALTER)
+	if budget >= 4: specials.append(RoomType.TREASURE)
+	
+	for k in range(specials.size()):
+		rooms[middle[k]]["type"] = specials[k]
+
+func room_at(world_pos: Vector2) -> int:
+	var cell := local_to_map(to_local(world_pos))
+	for i in range(rooms.size()):
+		if (rooms[i]["rect"] as Rect2i).has_point(cell):
+			return i
+	return -1
+
+func room_center_world(i: int) -> Vector2:
+	return to_global(_cell_center((rooms[i]["rect"] as Rect2i).get_center()))
+
+func entrance_center() -> Vector2:
+	return room_center_world(0)
+#
+#func random_point_in_room(i: int, avoid: Vector2, min_dist: float = 60.0) -> Vector2:
+	#var r: Rect2i = rooms[i]["rect"]
+	#var candidates: Array[Vector2] = []
+	#for x in range(r.position.x + 1. r.end.x - 1):
+		#for y in range(r.position.y + 1, r.end.y - 1):
+			#var p := to_global(_call_center(Vector2i(x, y)))
+			#if not _blocked(p):
+				#candidates.append(p)
+	#candidates.shuffle()
+	#for p in candidates:
+		#if p.distance_to(avoid) >= min_dist:
+			#return p
+	#var best := room_center_world(i)
+	#for p in candidates:
+		#if p.distance_squared_to(avoid) > best.distance_squared_to(avoid):
+			#best = p
+	#return best
+func random_point_in_room(
+	i: int,
+	avoid: Vector2,
+	min_dist: float = 60.0
+) -> Vector2:
+
+	if i < 0 or i >= rooms.size():
+		return global_position
+	var r: Rect2i = rooms[i]["rect"]
+	var candidates: Array[Vector2] = []
+	var fallback: Array[Vector2] = []
+	for x in range(r.position.x + 2, r.end.x - 2):
+		for y in range(r.position.y + 2, r.end.y - 2):
+			var cell := Vector2i(x, y)
+			# Only use floor cells inside this room.
+			if not _floor.has(cell):
+				continue
+			# Check obstacles using local coordinates.
+			if obstacles_at(cell):
+				continue
+			var p := to_global(_cell_center(cell))
+			fallback.append(p)
+			if p.distance_to(avoid) >= min_dist:
+				candidates.append(p)
+	if not candidates.is_empty():
+		return candidates.pick_random()
+	if not fallback.is_empty():
+		return fallback.pick_random()
+	push_warning("No valid enemy spawn positions in room %d" % i)
+	return room_center_world(i)
+	
+func _blocked(pos: Vector2) -> bool:
+	for rect in obstacles:
+		if rect.grow(10.0).has_point(pos):
+			return true
+	return false
+
+func lock_room(i: int) -> void:
+	if _gate_nodes.has(i):
+		return
+	var gates: Array = []
+	
+	for door_cell in rooms[i]["doors"]:
+		var gate := StaticBody2D.new()
+		gate.collision_layer = 1
+		gate.collision_mask = 0
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(TILE, TILE)
+		shape.shape = rect
+		gate.add_child(shape)
+		var picture := Polygon2D.new()
+		picture.polygon = PackedVector2Array([Vector2(-8,-8), Vector2(8,-8), Vector2(8,8), Vector2(-8,8)])
+		picture.color = Color(0.55, 0.25, 0.12)
+		gate.add_child(picture)
+		gate.position = _cell_center(door_cell)
+		_gates.add_child(gate)
+		gates.append(gate)
+	_gate_nodes[i] = gates
+	if not gates.is_empty():
+		AudioManager.play("door_close", -2.0)
+		
+func unlock_room(i: int) -> void:
+	if not _gate_nodes.has(i):
+		return
+	for g in _gate_nodes[i]:
+		if is_instance_valid(g):
+			g.queue_free()
+	_gate_nodes.erase(i)
+	AudioManager.play("door open", -2.0)
+	print("unlockRoom")

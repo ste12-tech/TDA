@@ -24,7 +24,7 @@ target_path = NodePath("../Player")
 
 [node name="Pickups" type="Node2D" parent="." unique_id=76600621 groups=["pickups"]]
 
-[node name="CanvasLayer" parent="." unique_id=721944053 instance=ExtResource("4_qhs6v")]
+[node name="HUD" parent="." unique_id=721944053 instance=ExtResource("4_qhs6v")]
 
 [node name="Floor" type="TileMapLayer" parent="." unique_id=927744204]
 script = ExtResource("5_uhcli")

@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" uid="uid://b11vkrjsfs4j8" path="res://Scripts/HUD.gd" id="1_sd512"]
 [ext_resource type="Script" uid="uid://bkxcx72cweein" path="res://Scripts/StatBar.gd" id="2_jo1ms"]
+[ext_resource type="Script" uid="uid://cc18n78l1oyow" path="res://Scripts/mini_map.gd" id="3_psnte"]
 
-[node name="CanvasLayer" type="CanvasLayer" unique_id=721944053]
+[node name="HUD" type="CanvasLayer" unique_id=721944053]
 script = ExtResource("1_sd512")
 
 [node name="DashBar" type="Control" parent="." unique_id=904713406]
@@ -35,3 +36,18 @@ offset_bottom = 130.0
 grow_horizontal = 2
 scale = Vector2(1.1463659, 1.1463659)
 size_flags_horizontal = 4
+
+[node name="MiniMap" type="Control" parent="." unique_id=1797059218 groups=["Minimap"]]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -202.0
+offset_top = -148.0
+offset_right = -52.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("3_psnte")
