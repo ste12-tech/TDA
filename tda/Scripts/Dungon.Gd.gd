@@ -1,13 +1,18 @@
 class_name Dungon
 extends TileMapLayer
 
-const TILE := 16
+const SLOT_W := 26
+const SLOT_H := 16
+const GRID_W := 4
+const GRID_H := 4
 
+const TILE := 16
+enum RoomType{ ENTRANCE, COMBAT, TREASURE, BOSS, SHOP, ALTER}
 const ATLAS := preload("res://Assets/Tilemap/tilemap_packed.png")
 
 const BOULDER_TEX := preload("res://Assets/Tiles/tile_0006.png")
 const BRAZIER_TEX := preload("res://Assets/Tiles/tile_0029.png")
-#const PROP_SCENE := preload("res://Assets/Tiles/DestructableProp.png")
+const PROP_SCENE := preload("res://Scenes/DestructableProp.tscn")
 
 const FLOOR := Vector2i(0, 4)
 const FLOOR_DECO := [Vector2i(1, 4), Vector2(2, 4), Vector2(3, 4)]
@@ -19,7 +24,8 @@ var _floor: Dictionary = {}
 var _decor: Node2D
 var _props: Node2D
 var _gates: Node2D
-
+var rooms: Array = []
+var links: Array = []
 var obstacles: Array[Rect2] = []
 
 func _ready() -> void:
@@ -41,17 +47,15 @@ func _build_tileset() -> void:
 	
 func generate() -> void:
 	clear()
+	_free_helpers() 
+	rooms.clear()
 	_floor.clear()
-	_free_helpers()
 	
-	var rect := Rect2i(0, 0, 24, 14)
-	for x in range(rect.position.x, rect.end.x):
-		for y in range(rect.position.y, rect.end.y):
-			_floor[Vector2i(x, y)] = true
-			
+	var slot := _grow_tree(7)
+	_place_rooms(slot["order"])
+	_punch_doorways(slot["order"], slot["links"])
+	links = slot["links"]
 	_paint()
-	_decorate_random(rect)
-	_scatter_floor_decor()
 	
 func _paint() -> void:
 	for cell in _floor.keys():
@@ -90,7 +94,17 @@ func _decorate_room(rect: Rect2i) -> void:
 			randi_range(rect.position.x + 1, rect.end.x - 2),
 			randi_range(rect.position.y + 1, rect.end.y - 2)
 		)
-
+		if absi(cell.x - center.x) <= 2 or absi(cell.y - center.y) <= 2:
+			continue
+		if _placement_blocked(cell):
+			continue
+		if k < 2:
+			_place_boulder(cell)
+		else:
+			_place_prop(cell)
+	_place_brazier(Vector2i(rect.position.x + 2, rect.position.y - 1))
+	_place_brazier(Vector2i(rect.end.x - 3, rect.position.y - 1))
+	
 func _decorate_random(rect: Rect2i) -> void:
 	var count := randi_range(8, 20)
 	for i in count:
@@ -119,6 +133,32 @@ func _place_boulder(cell: Vector2i) -> void:
 	_add_static_box(rect)
 	obstacles.append(rect)
 	
+func _place_prop(cell: Vector2i) -> void:
+	var prop := PROP_SCENE.instantiate()
+	_props.add_child(prop)
+	prop.position = _cell_center(cell)
+	obstacles.append(Rect2(cell.x * TILE, cell.y * TILE, TILE, TILE))
+
+func _place_brazier(cell: Vector2i) -> void:
+	var spr := Sprite2D.new()
+	spr.texture = BRAZIER_TEX
+	spr.position = _cell_center(cell)
+	spr.modulate = Color(1.15, 1.0, 0.85)
+	_decor.add_child(spr)
+	
+	var flame := CPUParticles2D.new()
+	flame.amount = 8
+	flame.lifetime = 0.4
+	flame.position = Vector2(0, -3)
+	flame.direction = Vector2(0, -1)
+	flame.spread = 14.0
+	flame.gravity = Vector2(0, -14)
+	flame.initial_velocity_min = 6.0
+	flame.initial_velocity_max = 14.0
+	flame.color = Color(1.0, 0.65, 0.25, 0.85)
+	flame.emitting = true
+	spr.add_child(flame)
+
 func _cell_center(cell: Vector2i) -> Vector2:
 	return Vector2(cell.x + 0.5, cell.y + 0.5) * TILE
 
@@ -143,3 +183,140 @@ func _placement_blocked(cell: Vector2i) -> bool:
 			return true
 	return false
 	
+func obstacles_at(cell: Vector2i) -> bool:
+	var c := _cell_center(cell)
+	for rect in obstacles:
+		if rect.has_point(c):
+			return true
+	return false
+	
+func _walkable_count() -> int:
+	var n := 0
+	for cell in _floor.keys():
+		if not obstacles_at(cell):
+			n += 1
+	return n
+	
+func _all_floor_reachable(start: Vector2i) -> bool:
+	if not _floor.has(start) or obstacles_at(start):
+		return false
+	var seen := {start: true}
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_back()
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + d
+			if _floor.has(n) and not seen.has(n) and not obstacles_at(n):
+				seen[n] = true
+				queue.append(n)
+	return seen.size() == _walkable_count()
+
+func _grow_tree(target: int) -> Dictionary:
+	var start := Vector2i(randi() % GRID_W, randi() % GRID_H)
+	var visited := {start: true}
+	var order: Array = [start]
+	var tree_links: Array = []
+	var index_of := {start: 0}
+	var gaurd := 0
+	
+	while order.size() < target and gaurd < 400:
+		gaurd += 1
+		
+		var open_cells: Array = []
+		for c in order:
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var n: Vector2i = c + d
+				if n.x < 0 or n.y < 0 or n.x >= GRID_W or n.y >= GRID_H:
+					continue
+				if not visited.has(n):
+					open_cells.append(c)
+					break
+		if open_cells.is_empty():
+			break
+		var from: Vector2i = open_cells.pick_random()
+		var options: Array = []
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = from + d
+			if n.x < 0 or n.y < 0 or n.x >= GRID_W or n.y >= GRID_H:
+				continue
+			if not visited.has(n):
+				options.append(n)
+		var to: Vector2i = options.pick_random()
+		visited[to] = true
+		index_of[to] = order.size()
+		order.append(to)
+		tree_links.append([index_of[from], index_of[to]])
+	return {"order": order, "links": tree_links}
+	
+func _place_rooms(order: Array) -> void:
+	rooms.clear()
+
+	for slot in order:
+		var rect := Rect2i(
+			slot.x * SLOT_W + 1,
+			slot.y * SLOT_H + 1,
+			SLOT_W - 2,
+			SLOT_H - 2
+		)
+
+		rooms.append({
+			"rect": rect,
+			"type": RoomType.COMBAT,
+			"cleared": false,
+			"doors": []
+		})
+
+		for x in range(rect.position.x, rect.end.x):
+			for y in range(rect.position.y, rect.end.y):
+				_floor[Vector2i(x, y)] = true
+				
+func _punch_doorways(order: Array, tree_links: Array) -> void:
+	for link in tree_links:
+		var i: int = link[0]
+		var j: int = link[1]
+
+		var si: Vector2i = order[i]
+		var sj: Vector2i = order[j]
+
+		var ri: Rect2i = rooms[i]["rect"]
+		var rj: Rect2i = rooms[j]["rect"]
+
+		if si.x != sj.x:
+			if si.x < sj.x:
+				_door_h(ri, rj)
+			else:
+				_door_h(rj, ri)
+		else:
+			if si.y < sj.y:
+				_door_v(ri, rj)
+			else:
+				_door_v(rj, ri)
+				
+func _door_h(left: Rect2i, right: Rect2i) -> void:
+	var y0: int = maxi(left.position.y, right.position.y)
+	var y1: int = mini(left.end.y, right.end.y)
+	var cy: int = floori((y0 + y1) * 0.5)
+
+	for x in range(left.end.x, right.position.x):
+		_floor[Vector2i(x, cy - 1)] = true
+		_floor[Vector2i(x, cy)] = true
+
+		_record_door(left, right, Vector2i(x, cy - 1))
+		_record_door(left, right, Vector2i(x, cy))
+				
+func _door_v(top: Rect2i, bottom: Rect2i) -> void:
+	var x0: int = maxi(top.position.x, bottom.position.x)
+	var x1: int = mini(top.end.x, bottom.end.x)
+	var cx: int = floori((x0 + x1) * 0.5)
+
+	for y in range(top.end.y, bottom.position.y):
+		_floor[Vector2i(cx - 1, y)] = true
+		_floor[Vector2i(cx, y)] = true
+
+		_record_door(top, bottom, Vector2i(cx - 1, y))
+		_record_door(top, bottom, Vector2i(cx, y))
+func _record_door(a: Rect2i, b: Rect2i, cell: Vector2i) -> void:
+	for i in range(rooms.size()):
+		var r: Rect2i = rooms[i]["rect"]
+		if r == a or r == b:
+			rooms[i]["doors"].append(cell)

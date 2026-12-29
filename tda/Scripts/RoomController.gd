@@ -16,8 +16,8 @@ var _alive: int = 0
 func _ready() -> void:
 	randomize()
 	await get_tree().process_frame
-	_start_wave()
 	floor_layer.generate()
+	#player.global_position = floor_layer.entrance_center()
 	
 func _start_wave() -> void:
 	_alive = 0
