@@ -94,6 +94,7 @@ func _start_dash() -> void:
 	hurtbox.invunlnerable = true
 	player.modulate = Color(0.7, 0.9, 1.0, 1.0)
 	sprite_2d.modulate = Color(0.7, 0.9, 1.0, 1.0)
+
 func _end_dash() -> void:
 	_is_dashing = false
 	hurtbox.invunlnerable = false

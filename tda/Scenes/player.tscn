@@ -65,4 +65,5 @@ debug_color = Color(0.99953, 0, 0.12446933, 0.41960785)
 
 [node name="Health" type="Node" parent="." unique_id=600513071]
 script = ExtResource("6_x3wgy")
+max_health = 200.0
 metadata/_custom_type_script = "uid://87qhgf1o2yhn"

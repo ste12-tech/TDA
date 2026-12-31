@@ -36,6 +36,7 @@ func _ready() -> void:
 	attack_area.knockback_force = attack_knockback
 	_on_ready()
 	_disable_attack_area()
+	hide_telegraph()
 	
 func _on_ready() -> void:
 	pass
@@ -60,8 +61,6 @@ func _physics_process(delta: float) -> void:
 	#velocity += _knockabck
 	#_knockabck = _knockabck.move_toward(Vector2.ZERO, 1200 * delta)
 	#move_and_slide()
-	
-
 	if state == State.DEAD or not is_inside_tree():
 		return
 	if _spawning:
@@ -77,17 +76,32 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 	if _player and is_instance_valid(_player):
 		var direction := _player.global_position - global_position
-		if is_finite(direction.x) and is_finite(direction.y):
+		if direction.is_finite():
 			sprite.flip_h = direction.x < 0.0
-	velocity += _knockabck
-	_knockabck = _knockabck.move_toward(Vector2.ZERO, 1200.0 * delta)
+	if not velocity.is_finite():
+		push_warning(name + " has invalid velocity: " + str(velocity))
+		velocity = Vector2.ZERO
+	if not _knockabck.is_finite():
+		push_warning(name + "has invalid knockback: " + str(_knockabck))
+		_knockabck = Vector2.ZERO
+		
+	if not global_position.is_finite():
+		push_warning(name + "has invalid position!")
+		global_position = player_pos()
+		velocity = Vector2.ZERO
 	move_and_slide()
+	
 	
 func apply_knockback(direction: Vector2, force: float) -> void:
 	if not (is_finite(direction.x) and is_finite(direction.y)):
 		return
 	_knockabck = direction * force
 	_hitstun = maxf(_hitstun, clampf(force / 1800.0, 0.8, 0.22))
+	
+func show_charge_warning(travel: float, radius: float, direction: Vector2) -> void:
+	show_telegraph_rect(travel + radius * 2.0, radius * 2.0, direction)
+	telegraph.position = direction * travel * 0.5
+	
 	
 func die() -> void:
 	if state == State.DEAD:
@@ -105,20 +119,45 @@ func player_pos() -> Vector2:
 func has_player() -> bool:
 	return _player != null and is_instance_valid(_player)
 
-func dir_to_player() -> Vector2:
+#func dir_to_player() -> Vector2:
+	##var d := player_pos() - global_position
+	##return d.normalized() if d.length() > 0.001 else Vector2.RIGHT
+	#
 	#var d := player_pos() - global_position
-	#return d.normalized() if d.length() > 0.001 else Vector2.RIGHT
+	#if not is_finite(d.x) or not is_finite(d.y):
+		#return Vector2.RIGHT
+	#if d.length_squared() < 0.000001:
+		#return Vector2.RIGHT
+	#return d.normalized()
 	
-	var d := player_pos() - global_position
-	if not is_finite(d.x) or not is_finite(d.y):
+func dir_to_player() -> Vector2:
+	#if not has_player():
+		#return Vector2.RIGHT
+	#var d: Vector2 = _player.global_position - global_position
+	#if not d.is_finite():
+		#return Vector2.RIGHT
+	#if d.length_squared() < 0.000001:
+		#return Vector2.RIGHT
+	#return d.normalized()
+	if not has_player():
 		return Vector2.RIGHT
-	if d.length_squared() < 0.000001:
+	var d: Vector2 = _player.global_position - global_position
+	if not d.is_finite():
 		return Vector2.RIGHT
-	return d.normalized()
+	var distance_spuared := d.length_squared()
+	if not is_finite(distance_spuared) or distance_spuared < 0.000001:
+		return Vector2.RIGHT
+	return d / sqrt(distance_spuared)
 	
+#func distance_to_player() -> float:
+	#return global_position.distance_to(player_pos())
 func distance_to_player() -> float:
-	return global_position.distance_to(player_pos())
-
+	if not has_player():
+		return INF
+	var d := global_position.distance_to(_player.global_position)
+	if not is_finite(d):
+		return INF
+	return d
 
 func enable_attack_area(offset: Vector2, radius: float) -> void:
 	(attack_shape.shape as CircleShape2D).radius = radius

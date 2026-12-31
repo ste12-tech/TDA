@@ -2,12 +2,11 @@ class_name ChargerEnemy
 extends EnemyBase
 
 @export var charge_speed: float = 360.0
-@export var charge_range: float = 360.0 # original 180
+@export var charge_range: float = 180.0
 @export var cooldown: float = 1.8
 @export var windup_time: float = 0.5
 @export var charge_time: float = 0.45
-@export var recovery_time: float = 0.45
-
+@export var recovery_time: float = 0.6
 
 var _cd: float = 0.0
 var _charge_dir := Vector2.RIGHT
@@ -21,8 +20,7 @@ func _on_ready() -> void:
 	health.current_health = max_health
 	state = State.CHASE
 	
-	
-	
+
 
 func _ai_process(delta: float) -> void:
 	if _cd > 0.0:
@@ -38,7 +36,7 @@ func _ai_process(delta: float) -> void:
 			if state_timer <= 0.0:
 				_enter_charge()
 		State.ATTACK:
-			velocity = _charge_dir * charge_range
+			velocity = _charge_dir * charge_speed
 			state_timer -= delta
 			if state_timer <= 0.0 or is_on_wall():
 				_enter_recovery()
@@ -48,20 +46,23 @@ func _ai_process(delta: float) -> void:
 			if state_timer <= 0.0:
 				state = State.CHASE
 
+
 func _enter_windup() -> void:
 	state = State.TELEGRAPH
 	state_timer = windup_time
-	_charge_dir = dir_to_player()
-	show_telegraph_rect(charge_range * charge_time * 0.7, 34.0, _charge_dir)
+	_charge_dir = dir_to_player()       
+	if not _charge_dir.is_finite():  # lock the direction NOW ##temp
+		_charge_dir = Vector2.RIGHT   #temp
+	show_charge_warning(charge_speed * charge_time, 7.0, _charge_dir)
 
 func _enter_charge() -> void:
 	hide_telegraph()
 	state = State.ATTACK
 	state_timer = charge_time
-	enable_attack_area(Vector2.ZERO, 18.0)
+	enable_attack_area(Vector2.ZERO, 7.0)  # the body itself hurts
 	GameManager.shake_camera(0.12)
 	
-	
+
 func _enter_recovery() -> void:
 	_disable_attack_area()
 	state = State.RECOVERY
@@ -70,8 +71,9 @@ func _enter_recovery() -> void:
 
 
 
-	
+
 func hide_telegraph() -> void:
 	telegraph.visible = false
 	telegraph.position = Vector2.ZERO
 	Juice.set_outline(sprite, false)
+	

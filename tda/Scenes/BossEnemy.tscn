@@ -8,15 +8,14 @@
 size = Vector2(16, 15)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0ur46"]
-size = Vector2(11.5, 11.5)
+size = Vector2(8.125, 8)
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_465ee"]
+[sub_resource type="CircleShape2D" id="CircleShape2D_jfpgj"]
 resource_local_to_scene = true
 radius = 5.7513585
 
 [sub_resource type="Gradient" id="Gradient_124i6"]
-offsets = PackedFloat32Array(0.9939759, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_ccy0q"]
 gradient = SubResource("Gradient_124i6")
@@ -32,7 +31,6 @@ scale = Vector2(2, 2)
 texture = ExtResource("3_lj6qe")
 
 [node name="CollisionShape2D" parent="." index="1" unique_id=1185392671]
-position = Vector2(0, 1)
 scale = Vector2(2, 2)
 shape = SubResource("RectangleShape2D_uoy2y")
 
@@ -40,6 +38,7 @@ shape = SubResource("RectangleShape2D_uoy2y")
 scale = Vector2(2, 2)
 
 [node name="CollisionShape2D" parent="Hurtbox" index="0" unique_id=1874912800]
+position = Vector2(0.125, 0)
 scale = Vector2(2, 2)
 shape = SubResource("RectangleShape2D_0ur46")
 
@@ -48,9 +47,10 @@ scale = Vector2(2, 2)
 
 [node name="CollisionShape2D" parent="HitboxComponent" index="0" unique_id=832509000]
 scale = Vector2(2, 2)
-shape = SubResource("CircleShape2D_465ee")
+shape = SubResource("CircleShape2D_jfpgj")
 
 [node name="Telegraph" parent="." index="5" unique_id=78584679]
-position = Vector2(-0.24999952, 2.1457672e-06)
-scale = Vector2(0.8203125, 0.79687506)
+visible = true
+position = Vector2(0.37500024, 0.062499523)
+scale = Vector2(0.51953125, 0.49804688)
 texture = SubResource("GradientTexture2D_ccy0q")

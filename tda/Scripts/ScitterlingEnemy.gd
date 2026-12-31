@@ -33,7 +33,14 @@ func _ai_process(delta: float) -> void:
 		State.IDLE, State.CHASE:
 			var dir := dir_to_player()
 			var wobble := dir.orthogonal() * sin(_weave_time * 7.0 + _weave_phase) * weave_amount
-			velocity = (dir + wobble).normalized() * speed
+			##temp
+			var move_dir := dir + wobble
+
+			if move_dir.is_finite() and move_dir.length_squared() > 0.000001:
+				velocity = move_dir.normalized() * speed
+			else:
+				velocity = Vector2.ZERO
+				###temp
 			if has_player() and distance_to_player() <= attack_range and _cd <= 0.0:
 				_enter_telegraph()
 		State.TELEGRAPH:

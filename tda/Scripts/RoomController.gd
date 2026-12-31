@@ -41,14 +41,35 @@ func _physics_process(delta: float) -> void:
 		_on_enter_room(here)
 
 
-func _on_enemy_defeted(_enemy: Node) -> void:
-	_alive -= 1
-	print("-1 enemy")
-	print(_alive)
+func _on_enemy_defeted(enemy: Node) -> void:
+	#_alive -= 1
+	#print("-1 enemy")
+	#print(_alive)
+	#if _alive <= 0:
+		#_clear_active_room()
+	####temp
+	if not is_instance_valid(enemy):
+		return
+	var id := enemy.get_instance_id()
+	if not _living_enemies.has(id):
+		return
+	_living_enemies.erase(id)
+	_alive = _living_enemies.size()
+	print("ENEMY DEFETED:", enemy.name)
+	print("REMAINING ENEMIES:", _alive)
+	
+	print("REMAINING ENEMY DETAILS:")
+	for enemy_id in _living_enemies:
+		var remaining_enemy = _living_enemies[enemy_id]
+		if is_instance_valid(remaining_enemy):
+			print(
+				remaining_enemy.name,
+				" | ",
+				remaining_enemy.get_script().resource_path
+			)
 	if _alive <= 0:
 		_clear_active_room()
-		
-
+	
 func _wave_list(depth: int) -> Array:
 	var list: Array = []
 	for i in clampi(2 + depth, 3, 7):
@@ -71,6 +92,7 @@ func _set_status(text: String, auto_hide: float) -> void:
 		GameManager.hud.show_status(text, auto_hide)
 
 func _enter_floor(depth: int) -> void:
+	_living_enemies.clear() ## temp
 	_floor_depth = depth
 	GameManager.run_stats["floor"] = depth
 	_alive = 0
@@ -82,6 +104,7 @@ func _enter_floor(depth: int) -> void:
 	var mm := get_tree().get_first_node_in_group("Minimap")
 	if mm and mm.has_method("set_dungon"):
 		mm.set_dungon(floor_layer)
+	
 
 func _on_enter_room(i: int) -> void:
 	if i < 0:
@@ -98,11 +121,13 @@ func _on_enter_room(i: int) -> void:
 func _start_combat(i: int) -> void:
 	_active_room = i
 	floor_layer.lock_room(i)
+	_living_enemies.clear() #edit
 	_alive = 0
 	for scene in _wave_list(_floor_depth):
 		_spawn(scene, i)
 	_set_status("Fight!", 1.0)
 	
+## original
 #func _spawn(scene: PackedScene, room_index: int) -> void:
 	#if scene == null:
 		#push_error("Enemy scene is missing!")
@@ -125,38 +150,72 @@ func _start_combat(i: int) -> void:
 	#if e.has_method("spawn_in"):
 		#e.spawn_in()
 	#_alive += 1
-	#
+	## original
 func _spawn(scene: PackedScene, room_index: int) -> void:
-	print("BEFORE SPAWN: ", _alive)
-	var e := scene.instantiate()
+	#print("BEFORE SPAWN: ", _alive)
+	#var e := scene.instantiate()
+	#if e == null:
+		#return
+	#enemies.add_child(e)
+	#e.defeted.connect(_on_enemy_defeted)
+	#var spawn_position := floor_layer.random_point_in_room(
+		#room_index,
+		#player.global_position,
+		#120.0
+	#)
+	#e.global_position = spawn_position
+	#_alive += 1
+	#print("AFTER SPAWN: ", e.name, " | Count: ", _alive)
+	#if e.has_method("spawn_in"):
+		#e.spawn_in()
+	if scene == null:
+		push_error("Enemy scene is missing")
+		return
+	var e:= scene.instantiate()
 	if e == null:
+		push_error("Failed to instantiate enemy!")
 		return
 	enemies.add_child(e)
-	e.defeted.connect(_on_enemy_defeted)
+
 	var spawn_position := floor_layer.random_point_in_room(
 		room_index,
 		player.global_position,
 		120.0
 	)
 	e.global_position = spawn_position
-	_alive += 1
-	print("AFTER SPAWN: ", e.name, " | Count: ", _alive)
+	
+	_living_enemies[e.get_instance_id()] = e
+	_alive = _living_enemies.size()
+	e.defeted.connect(_on_enemy_defeted)
+	
+	print("SIGNAL CONNECTED: ", e.defeted.is_connected(_on_enemy_defeted))
+	print("SPAWNED:", e.name, "| ALIVE: ", _alive)
 	if e.has_method("spawn_in"):
 		e.spawn_in()
-		
+	
 func _start_boss(i: int) -> void:
 	_active_room = i
 	floor_layer.lock_room(i)
+	
+	_living_enemies.clear() ## edit
 	_alive = 0
 	var boss := BOSS_SCENE.instantiate()
 	enemies.add_child(boss)
+	
 	boss.global_position = floor_layer.room_center_world(i)
+	
 	if boss.has_method("set_level"):
 		boss.set_level(_floor_depth)
+		
+	_living_enemies[boss.get_instance_id()] = boss
+	_alive = _living_enemies.size()
+	
 	boss.defeted.connect(_on_enemy_defeted)
+	
 	if boss.has_method("spawn_in"):
 		boss.spawn_in()
-	_alive += 1
+		
+	print("BOSS SPAWNED | ALIVE: ", _alive)
 	_set_status("The Forge Warden", 2.0)
 	
 func _clear_active_room() -> void:

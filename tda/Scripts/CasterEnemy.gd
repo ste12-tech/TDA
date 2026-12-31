@@ -9,8 +9,9 @@ extends EnemyBase
 
 const PROJECTILE_SCENE := preload("res://Scenes/Projectile.tscn")
 
-var _aim_dir := Vector2.RIGHT
 var _cd: float = 0.0
+var _aim_dir := Vector2.RIGHT
+
 
 func _on_ready() -> void:
 	max_health = 35.0
@@ -18,8 +19,8 @@ func _on_ready() -> void:
 	health.max_health = max_health
 	health.current_health = max_health
 	state = State.CHASE
-	hide_telegraph()
-
+	
+	
 func _ai_process(delta: float) -> void:
 	if _cd > 0.0:
 		_cd -= delta
@@ -29,18 +30,20 @@ func _ai_process(delta: float) -> void:
 			if has_player() and _cd <= 0.0 and distance_to_player() <= preferred_distance + 140.0:
 				_enter_telegraph()
 		State.TELEGRAPH:
-			velocity = velocity.move_toward(Vector2.ZERO, 700 * delta)
+			velocity = velocity.move_toward(Vector2.ZERO, 600 * delta)
 			_aim_dir = dir_to_player()
+			# Keep the aim line tracking during the wind-up.
 			show_telegraph_rect(minf(distance_to_player(), 280.0), 6.0, _aim_dir,
 				Color(1, 0.2, 0.2, 0.5))
 			state_timer -= delta
-			if  state_timer <= 0.0:
+			if state_timer <= 0.0:
 				_fire()
 		State.RECOVERY:
-			velocity = velocity.move_toward(Vector2.ZERO, 700 * delta)
+			_kite()
 			state_timer -= delta
 			if state_timer <= 0.0:
 				state = State.CHASE
+
 func _kite() -> void:
 	if not has_player():
 		velocity = Vector2.ZERO
@@ -53,6 +56,9 @@ func _kite() -> void:
 		velocity = dir * speed * 0.85
 	else:
 		velocity = dir.orthogonal() * speed * 0.5
+		
+
+
 
 func _enter_telegraph() -> void:
 	state = State.TELEGRAPH
@@ -64,13 +70,12 @@ func hide_telegraph() -> void:
 	telegraph.visible = false
 	telegraph.position = Vector2.ZERO
 	Juice.set_outline(sprite, false)
-
+	
 func _fire() -> void:
 	hide_telegraph()
 	state = State.RECOVERY
 	state_timer = recovery_time
 	_aim_dir = dir_to_player()
-	
 	var proj := PROJECTILE_SCENE.instantiate()
 	var container := get_tree().get_first_node_in_group("projectiles")
 	if container == null:
@@ -78,4 +83,3 @@ func _fire() -> void:
 	container.add_child(proj)
 	proj.global_position = global_position + _aim_dir * 12.0
 	proj.setup(_aim_dir, projectile_damage, self)
-	
