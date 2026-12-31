@@ -1,4 +1,3 @@
-#good perfect
 class_name PlayerController
 extends CharacterBody2D
 ###########################
@@ -49,13 +48,25 @@ func _physics_process(delta: float) -> void:
 	_update_body_juice(delta, _get_move_input().length() > 0.1)
 	###############################
 	_update_dash(delta)
+	#if _is_dashing:
+		#velocity = _dash_dir * dash_speed
+	#else:
+		##velocity = _get_move_input() * move_speed + _knockback 
+		#velocity = _get_move_input() * move_speed * weapon.get_move_factor() + _knockback
+		#_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
 	if _is_dashing:
 		velocity = _dash_dir * dash_speed
 	else:
-		#velocity = _get_move_input() * move_speed + _knockback 
+		if not _finite(_knockback):
+			push_warning("PLAYER INVALID KNOCKBACK: " + str(_knockback))
+			_knockback = Vector2.ZERO
 		velocity = _get_move_input() * move_speed * weapon.get_move_factor() + _knockback
 		_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
-
+	#if _finite(global_position):
+		#_last_good_pos = global_position
+	if not _finite(velocity):
+		push_warning("PLAYER INVALID VELOCITY:" + str(velocity))
+		velocity = Vector2.ZERO
 	move_and_slide()
 	if _finite(global_position):
 		_last_good_pos = global_position
@@ -67,34 +78,75 @@ func _physics_process(delta: float) -> void:
 	
 ###################################################
 func _get_move_input() -> Vector2:
-	var v:= Vector2(
+	#func _finite(v: Vector2) -> bool:
+	#return is_finite(v.x) and is_finite(v.y)
+	#var v:= Vector2(
+		#Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
+		#Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
+	#)
+	#return v.normalized() if v.length() > 1.0 else v
+
+	var v := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
 	)
-	return v.normalized() if v.length() > 1.0 else v
+	if not _finite(v):
+		return Vector2.ZERO
+	var length_squared := v.length_squared()
+	if not is_finite(length_squared):
+		return Vector2.ZERO
+	if length_squared > 1.0:
+		return v / sqrt(length_squared)
+	return v
+	
 func _update_aim() -> void:
 	var to_mouse := get_global_mouse_position() - global_position
+	if not _finite(to_mouse):
+		return
+	if to_mouse.length_squared() < 0.0001:
+		return
 	weapon.rotation = to_mouse.angle()
 	if absf(to_mouse.x) > 4.0:
 		sprite_2d.flip_h = to_mouse.x < 0.0
+
+#########################################
+#temp
+#temp
 func _finite(v: Vector2) -> bool:
 	return is_finite(v.x) and is_finite(v.y)
+#temp
 #########################################
-#dash
 func _start_dash() -> void:
+	#var input := _get_move_input()
+	#if input.length() > 0.1:
+		#_dash_dir = input.normalized()
+	#else:
+		#var to_mouse := get_global_mouse_position() - global_position
+		#_dash_dir = to_mouse.normalized() if to_mouse.length() > 0.01 else Vector2.RIGHT
+	#_is_dashing = true
+	#_dash_timer = dash_duration
+	#_dash_cd_timer = dash_cooldown
+	#hurtbox.invunlnerable = true
+	#player.modulate = Color(0.7, 0.9, 1.0, 1.0)
+	#sprite_2d.modulate = Color(0.7, 0.9, 1.0, 1.0)
 	var input := _get_move_input()
-	if input.length() > 0.1:
+	if input.length_squared() > 0.01:
 		_dash_dir = input.normalized()
 	else:
 		var to_mouse := get_global_mouse_position() - global_position
-		_dash_dir = to_mouse.normalized() if to_mouse.length() > 0.01 else Vector2.RIGHT
+		if _finite(to_mouse) and to_mouse.length_squared() > 0.0001:
+			_dash_dir = to_mouse.normalized()
+		else:
+			_dash_dir = Vector2.RIGHT
 	_is_dashing = true
 	_dash_timer = dash_duration
 	_dash_cd_timer = dash_cooldown
+	
 	hurtbox.invunlnerable = true
 	player.modulate = Color(0.7, 0.9, 1.0, 1.0)
 	sprite_2d.modulate = Color(0.7, 0.9, 1.0, 1.0)
-
+	
+	 
 func _end_dash() -> void:
 	_is_dashing = false
 	hurtbox.invunlnerable = false
@@ -129,8 +181,14 @@ func _update_body_juice(delta: float, moving: bool) -> void:
 	player_sprite.position.y = sin(_bob_time) * amp
 #
 func apply_knockback(dir: Vector2, force: float) -> void:
-	_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
-
+	#_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
+	if not _finite(dir) or not is_finite(force):
+		return
+	var length_squared := dir.length_squared()
+	if not is_finite(length_squared) or length_squared < 0.00001:
+		return
+	_knockback = (dir / sqrt(length_squared)) * force * KNOCKBACK_TAKEN
+	
 
 func _handle_attack_input() -> void:
 	if Input.is_action_just_pressed("swap_wepon"):
@@ -141,6 +199,12 @@ func _handle_attack_input() -> void:
 		weapon.try_heavy_attack()
 
 func lunge(dir: Vector2, force: float) -> void:
-	if _is_dashing or dir.length() < 0.01:
+	if _is_dashing:
 		return
-	_knockback = dir.normalized() * force
+	#_knockback = dir.normalized() * force
+	if not _finite(dir) or not is_finite(force):
+		return
+	var length_squared := dir.length_squared()
+	if not is_finite(length_squared) or length_squared < 0.0001:
+		return
+	_knockback = (dir / sqrt(length_squared)) * force

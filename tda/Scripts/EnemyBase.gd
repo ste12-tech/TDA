@@ -69,11 +69,26 @@ func _physics_process(delta: float) -> void:
 		return
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player")
-	_ai_process(delta)
+	#_ai_process(delta)
 	_tick_telegraph(delta)
+	
+	#if _hitstun > 0.0:
+		#_hitstun -= delta
+		#velocity = Vector2.ZERO
+		#
 	if _hitstun > 0.0:
-		_hitstun -= delta
+		_hitstun = maxf(_hitstun - delta, 0.0)
 		velocity = Vector2.ZERO
+	else:
+		_ai_process(delta)
+		#duplicate
+	#if not _knockabck.is_finite():
+		#push_warning(name + " has invalid knockback: " + str(_knockabck))
+		#_knockabck = Vector2.ZERO
+		#end of duplicate
+	velocity += _knockabck
+	_knockabck = _knockabck.move_toward(Vector2.ZERO, 1200.0 * delta)
+	
 	if _player and is_instance_valid(_player):
 		var direction := _player.global_position - global_position
 		if direction.is_finite():
@@ -93,11 +108,20 @@ func _physics_process(delta: float) -> void:
 	
 	
 func apply_knockback(direction: Vector2, force: float) -> void:
-	if not (is_finite(direction.x) and is_finite(direction.y)):
+	#if not (is_finite(direction.x) and is_finite(direction.y)):
+		#return
+	#_knockabck = direction * force
+	#_hitstun = maxf(_hitstun, clampf(force / 1800.0, 0.8, 0.22))
+	if not direction.is_finite() or not is_finite(force):
 		return
-	_knockabck = direction * force
-	_hitstun = maxf(_hitstun, clampf(force / 1800.0, 0.8, 0.22))
-	
+	var length_squared := direction.length_squared()
+	if not is_finite(length_squared) or length_squared < 0.0001:
+		return
+	#var safe_force := clampf(force, 0.0, 350.0)
+	var safe_force := clampf(absf(force), 0.0, 350.0)
+	var dir := direction / sqrt(length_squared)
+	_knockabck = dir * safe_force
+	_hitstun = maxf(_hitstun, clampf(safe_force / 1800.0, 0.0, 0.22))
 func show_charge_warning(travel: float, radius: float, direction: Vector2) -> void:
 	show_telegraph_rect(travel + radius * 2.0, radius * 2.0, direction)
 	telegraph.position = direction * travel * 0.5
