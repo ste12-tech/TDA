@@ -130,11 +130,44 @@ func _physics_process(delta: float) -> void:
 	var velocity_length_squared := velocity.length_squared()
 	if not is_finite(velocity_length_squared):
 		velocity = Vector2.ZERO
-	if not global_position.is_finite():
-		velocity = Vector2.ZERO
-		global_position = player_pos()
-	move_and_slide()
+	#if not global_position.is_finite():
+		#velocity = Vector2.ZERO
+		#global_position = player_pos()
+		
+		#replace after
+		
+	#if not global_position.is_finite():
+		#push_error(name + " HAS INVALID POSITION")
+		#if has_player() and _player.global_position.is_finite():
+			#global_position = _player.global_position
+		#else:
+			#global_position = Vector2.ZERO
+		#velocity = Vector2.ZERO
+	#move_and_slide()
 	
+	#replace after
+	
+	if not global_position.is_finite():
+		push_error(name + " HAS INVALID POSITION")
+		push_error("Veclocity: " + str(velocity))
+		push_error("knockback: " + str(_knockabck))
+		
+		velocity = Vector2.ZERO
+		_knockabck = Vector2.ZERO
+		
+		if has_player() and _player.global_position.is_finite():
+			global_position = _player.global_position + Vector2(50, 50)
+		else:
+			global_position = Vector2.ZERO
+		return
+	
+	#move_and_slide()
+	move_and_slide()
+	if get_slide_collision_count() > 0:
+		for i in range(get_slide_collision_count()):
+			var collision := get_slide_collision(i)
+			print(name, " collided with: ", collision.get_collider().name)
+			
 	
 func apply_knockback(direction: Vector2, force: float) -> void:
 	#if not (is_finite(direction.x) and is_finite(direction.y)):
@@ -155,6 +188,8 @@ func apply_knockback(direction: Vector2, force: float) -> void:
 	if not new_knockback.is_finite():
 		push_warning(name + "GENERATED INVALID KNOCKBACK")
 		return
+	_knockabck = new_knockback
+	_hitstun = maxf(_hitstun, 0.15)
 	
 func show_charge_warning(travel: float, radius: float, direction: Vector2) -> void:
 	show_telegraph_rect(travel + radius * 2.0, radius * 2.0, direction)
