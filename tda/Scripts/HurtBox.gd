@@ -44,11 +44,31 @@ func _on_area_entered(area: Area2D) -> void :
 	if _body.has_method("apply_knockback"):
 		
 		#print("KNOCKBACK FUNCTION FOUND!")
+		#var from: Vector2 = area.global_position
+		#var dir: Vector2 = _body.global_position - from
+		#if dir.length() < 0.01:
+			#dir = Vector2.RIGHT.rotated(randf() * TAU)
+			##print("Force: ", area.knockback_force)
+		#_body.apply_knockback(dir.normalized(), area.knockback_force)
+		#temp
 		var from: Vector2 = area.global_position
 		var dir: Vector2 = _body.global_position - from
-		if dir.length() < 0.01:
+		#added
+		if not dir.is_finite():
+			push_warning("INVALID HIT DIRECTION: " + str(dir))
+			return
+		#added
+		if not dir.is_finite():
+			return
+		var length_squared := dir.length_squared()
+		if not is_finite(length_squared):
+			return
+		if length_squared < 0.0001:
 			dir = Vector2.RIGHT.rotated(randf() * TAU)
-			#print("Force: ", area.knockback_force)
-		_body.apply_knockback(dir.normalized(), area.knockback_force)
+		else:
+			dir /= sqrt(length_squared)
+		print("HIT DIRECTION: ", dir, "| FORCE: ", area.knockback_force)
+		_body.apply_knockback(dir, area.knockback_force)
+		## temp end
 	if area.has_method("on_hurtbox_hit"):
 		area.on_hurtbox_hit()

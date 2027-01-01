@@ -20,4 +20,5 @@ func _on_health_died() -> void:
 	queue_free()
 	
 func apply_knockback(dir: Vector2, force: float) -> void:
-	_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
+	#_knockback = dir.normalized() * force * KNOCKBACK_TAKEN
+	pass

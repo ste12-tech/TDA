@@ -126,7 +126,14 @@ func _begin_active() -> void:
 	attack_hitbox.knockback_force = float(p["h_kb"]) if _current_is_heavy else float(p["q_kb"])
 	attack_hitbox.reset_hits()
 	
-	var aim := global_transform.x.normalized()
+	#var aim := global_transform.x.normalized()
+	var aim := Vector2.RIGHT.rotated(global_rotation)
+	var aim_length_squared := aim.length_squared()
+	if not aim.is_finite() or not is_finite(aim_length_squared) or aim_length_squared < 0.000001:
+		aim = Vector2.RIGHT
+	else:
+		aim /= sqrt(aim_length_squared)
+	
 	if _player and _player.has_method("lunge"):
 		_player.lunge(aim, 210.0 if _current_is_heavy else 110.0)
 	###########################################

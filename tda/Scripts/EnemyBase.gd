@@ -81,29 +81,58 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 	else:
 		_ai_process(delta)
+		if not velocity.is_finite():
+			push_warning(name + " AI generated invalid velocity: " + str(velocity))
+			velocity = Vector2.ZERO
 		#duplicate
 	#if not _knockabck.is_finite():
 		#push_warning(name + " has invalid knockback: " + str(_knockabck))
 		#_knockabck = Vector2.ZERO
 		#end of duplicate
+	#end more
+	#velocity += _knockabck
+	#_knockabck = _knockabck.move_toward(Vector2.ZERO, 1200.0 * delta)
+	if not _knockabck.is_finite():
+		push_warning(name + " has invalid knockback: " + str(_knockabck))
+		_knockabck = Vector2.ZERO
+	#velocity += _knockabck # temp fix
+	
+	if not _knockabck.is_finite():
+		push_warning(name + "INVALID KNOCKBACK: " + str(_knockabck))
+		_knockabck = Vector2.ZERO
 	velocity += _knockabck
+	if not velocity.is_finite():
+		push_warning(name + "INVALID VELOCITY AFTER KNOCKBACK: " + str(velocity))
+		velocity = Vector2.ZERO
+		
 	_knockabck = _knockabck.move_toward(Vector2.ZERO, 1200.0 * delta)
 	
 	if _player and is_instance_valid(_player):
 		var direction := _player.global_position - global_position
 		if direction.is_finite():
 			sprite.flip_h = direction.x < 0.0
+	#if not velocity.is_finite():
+		#push_warning(name + " has invalid velocity: " + str(velocity))
+		#velocity = Vector2.ZERO
+	#if not _knockabck.is_finite():
+		#push_warning(name + "has invalid knockback: " + str(_knockabck))
+		#_knockabck = Vector2.ZERO
+		#
+	#if not global_position.is_finite():
+		#push_warning(name + "has invalid position!")
+		#global_position = player_pos()
+		#velocity = Vector2.ZERO
+	#move_and_slide()
 	if not velocity.is_finite():
-		push_warning(name + " has invalid velocity: " + str(velocity))
 		velocity = Vector2.ZERO
 	if not _knockabck.is_finite():
-		push_warning(name + "has invalid knockback: " + str(_knockabck))
 		_knockabck = Vector2.ZERO
-		
-	if not global_position.is_finite():
-		push_warning(name + "has invalid position!")
-		global_position = player_pos()
+	var velocity_length_squared := velocity.length_squared()
+	if not is_finite(velocity_length_squared):
 		velocity = Vector2.ZERO
+	if not global_position.is_finite():
+		velocity = Vector2.ZERO
+		global_position = player_pos()
 	move_and_slide()
 	
 	
@@ -120,8 +149,13 @@ func apply_knockback(direction: Vector2, force: float) -> void:
 	#var safe_force := clampf(force, 0.0, 350.0)
 	var safe_force := clampf(absf(force), 0.0, 350.0)
 	var dir := direction / sqrt(length_squared)
-	_knockabck = dir * safe_force
-	_hitstun = maxf(_hitstun, clampf(safe_force / 1800.0, 0.0, 0.22))
+	#_knockabck = dir * safe_force #safer fix dont replace
+	#_hitstun = maxf(_hitstun, clampf(safe_force / 1800.0, 0.0, 0.22)) #safer fix dont replace
+	var new_knockback := dir * safe_force
+	if not new_knockback.is_finite():
+		push_warning(name + "GENERATED INVALID KNOCKBACK")
+		return
+	
 func show_charge_warning(travel: float, radius: float, direction: Vector2) -> void:
 	show_telegraph_rect(travel + radius * 2.0, radius * 2.0, direction)
 	telegraph.position = direction * travel * 0.5
@@ -165,14 +199,13 @@ func dir_to_player() -> Vector2:
 	#return d.normalized()
 	if not has_player():
 		return Vector2.RIGHT
-	var d: Vector2 = _player.global_position - global_position
-	if not d.is_finite():
+	var direction: Vector2 = _player.global_position - global_position
+	if not direction.is_finite():
 		return Vector2.RIGHT
-	var distance_spuared := d.length_squared()
-	if not is_finite(distance_spuared) or distance_spuared < 0.000001:
+	var length_squared := direction.length_squared()
+	if not is_finite(length_squared) or length_squared < 0.000001:
 		return Vector2.RIGHT
-	return d / sqrt(distance_spuared)
-	
+	return direction / sqrt(length_squared)
 #func distance_to_player() -> float:
 	#return global_position.distance_to(player_pos())
 func distance_to_player() -> float:

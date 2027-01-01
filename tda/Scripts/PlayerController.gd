@@ -54,8 +54,16 @@ func _physics_process(delta: float) -> void:
 		##velocity = _get_move_input() * move_speed + _knockback 
 		#velocity = _get_move_input() * move_speed * weapon.get_move_factor() + _knockback
 		#_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
+	# after ->
+	#if _is_dashing:
+		#velocity = _dash_dir * dash_speed
 	if _is_dashing:
-		velocity = _dash_dir * dash_speed
+		if not _finite(_dash_dir) or not is_finite(dash_speed):
+			push_warning("PLAYER INVALID DASH DIRECTION OR SPEED")
+			_dash_dir = Vector2.RIGHT
+			_end_dash()
+		else:
+			velocity = _dash_dir * dash_speed
 	else:
 		if not _finite(_knockback):
 			push_warning("PLAYER INVALID KNOCKBACK: " + str(_knockback))
@@ -100,15 +108,24 @@ func _get_move_input() -> Vector2:
 	return v
 	
 func _update_aim() -> void:
+	#var to_mouse := get_global_mouse_position() - global_position
+	#if not _finite(to_mouse):
+		#return
+	#if to_mouse.length_squared() < 0.0001:
+		#return
+	#weapon.rotation = to_mouse.angle()
+	#if absf(to_mouse.x) > 4.0:
+		#sprite_2d.flip_h = to_mouse.x < 0.0
 	var to_mouse := get_global_mouse_position() - global_position
 	if not _finite(to_mouse):
 		return
-	if to_mouse.length_squared() < 0.0001:
+	var length_squared := to_mouse.length_squared()
+	if not is_finite(length_squared) or length_squared < 0.0001:
 		return
 	weapon.rotation = to_mouse.angle()
+	
 	if absf(to_mouse.x) > 4.0:
 		sprite_2d.flip_h = to_mouse.x < 0.0
-
 #########################################
 #temp
 #temp
@@ -118,24 +135,32 @@ func _finite(v: Vector2) -> bool:
 #########################################
 func _start_dash() -> void:
 	#var input := _get_move_input()
-	#if input.length() > 0.1:
+	#if input.length_squared() > 0.01:
 		#_dash_dir = input.normalized()
 	#else:
 		#var to_mouse := get_global_mouse_position() - global_position
-		#_dash_dir = to_mouse.normalized() if to_mouse.length() > 0.01 else Vector2.RIGHT
+		#if _finite(to_mouse) and to_mouse.length_squared() > 0.0001:
+			#_dash_dir = to_mouse.normalized()
+		#else:
+			#_dash_dir = Vector2.RIGHT
 	#_is_dashing = true
 	#_dash_timer = dash_duration
 	#_dash_cd_timer = dash_cooldown
+	
 	#hurtbox.invunlnerable = true
 	#player.modulate = Color(0.7, 0.9, 1.0, 1.0)
 	#sprite_2d.modulate = Color(0.7, 0.9, 1.0, 1.0)
+	
 	var input := _get_move_input()
-	if input.length_squared() > 0.01:
-		_dash_dir = input.normalized()
+	var length_squared := input.length_squared()
+	if input.is_finite() and is_finite(length_squared) and length_squared > 0.01:
+		_dash_dir = input / sqrt(length_squared)
 	else:
 		var to_mouse := get_global_mouse_position() - global_position
-		if _finite(to_mouse) and to_mouse.length_squared() > 0.0001:
-			_dash_dir = to_mouse.normalized()
+		var mouse_length_squared := to_mouse.length_squared()
+	 	
+		if to_mouse.is_finite() and is_finite(mouse_length_squared) and mouse_length_squared > 0.0001:
+			_dash_dir = to_mouse / sqrt(mouse_length_squared)
 		else:
 			_dash_dir = Vector2.RIGHT
 	_is_dashing = true
@@ -146,7 +171,6 @@ func _start_dash() -> void:
 	player.modulate = Color(0.7, 0.9, 1.0, 1.0)
 	sprite_2d.modulate = Color(0.7, 0.9, 1.0, 1.0)
 	
-	 
 func _end_dash() -> void:
 	_is_dashing = false
 	hurtbox.invunlnerable = false

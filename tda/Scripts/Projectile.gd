@@ -17,12 +17,32 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	
 func setup(direction: Vector2, dmg: float, source: Node) -> void:
-	_direction = direction.normalized()
+	#_direction = direction.normalized()
+	#damage = dmg
+	#source_node = source
+	#rotation = _direction.angle()
+	if not direction.is_finite():
+		_direction = Vector2.RIGHT
+	else:
+		var length_squared := direction.length_squared()
+		if not is_finite(length_squared) or length_squared < 0.000001:
+			_direction = Vector2.RIGHT
+		else:
+			_direction = direction / sqrt(length_squared)
 	damage = dmg
 	source_node = source
 	rotation = _direction.angle()
 	
 func _physics_process(delta: float) -> void:
+	#global_position += _direction * speed * delta
+	#_life += delta
+	#if _life >= lifetime:
+		#queue_free()
+	if not is_finite(delta) or delta < 0.0:
+		return
+	if not is_finite(speed):
+		queue_free()
+		return
 	global_position += _direction * speed * delta
 	_life += delta
 	if _life >= lifetime:

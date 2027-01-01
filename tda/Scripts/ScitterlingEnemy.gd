@@ -25,8 +25,9 @@ func _on_ready() -> void:
 	
 
 func _ai_process(delta: float) -> void:
-	if _cd > 0.0:
-		_cd -= delta
+	#if _cd > 0.0:
+		#_cd -= delta
+	_cd = maxf(_cd - delta, 0.0)
 	_weave_time += delta
 	
 	match state:
@@ -36,11 +37,14 @@ func _ai_process(delta: float) -> void:
 			##temp
 			var move_dir := dir + wobble
 
-			if move_dir.is_finite() and move_dir.length_squared() > 0.000001:
-				velocity = move_dir.normalized() * speed
+			#if move_dir.is_finite() and move_dir.length_squared() > 0.000001:
+				#velocity = move_dir.normalized() * speed
+			var move_length_squared := move_dir.length_squared()
+			if move_dir.is_finite() and is_finite(move_length_squared) and move_length_squared > 0.000001:
+				velocity = move_dir / sqrt(move_length_squared) * speed
+				###end of temp
 			else:
 				velocity = Vector2.ZERO
-				###temp
 			if has_player() and distance_to_player() <= attack_range and _cd <= 0.0:
 				_enter_telegraph()
 		State.TELEGRAPH:
